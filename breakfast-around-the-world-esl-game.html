@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Breakfast Café — ESL Exercise 1.2</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --content: #1e293b;
+        --card: #162032;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #263348;
+        --secondary-foreground: #f1f5f9;
+        --success: #22c55e;
+        --error: #f87171;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select { font-family: inherit; color: inherit; }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    h2 { margin: 0; font-size: 22px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      cursor: pointer;
+    }
+    select.clean-select { background: transparent; border: none; font-weight: 600; cursor: pointer; outline: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.14s ease, transform 0.12s ease, border-color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .btn-success-outline { border-color: var(--success); color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.3s ease; }
+
+    .mini-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .mini-strip { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    }
+    .mini-plate-btn {
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      text-align: center;
+      opacity: 0.85;
+    }
+    .mini-plate-btn.done { border-color: var(--success); background: var(--content); opacity: 1; }
+    .mini-plate-btn:hover { opacity: 1; }
+    .mini-plate-label { display: block; font-size: 12px; margin-top: 2px; color: var(--muted-foreground); font-weight: 600; }
+    .mini-plate-btn.done .mini-plate-label { color: var(--success); }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .mode-tab {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+    }
+    .mode-tab.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+
+    .plate-frame { aspect-ratio: 1 / 1; width: 100%; }
+    .flag-frame { aspect-ratio: 3 / 2; width: 100%; }
+    .plate-svg { width: 100%; height: 100%; display: block; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .flag-svg { width: 100%; height: 100%; display: block; border-radius: 5px; border: 1px solid var(--border); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .info-box { padding: 12px 14px; border-radius: 10px; background: var(--content); border: 1px solid var(--border); }
+    .muted { color: var(--muted-foreground); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .food-chip {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .food-chip:hover { border-color: var(--primary); }
+    .food-chip.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .food-chip.selected-my { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+
+    .grid-options-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 580px) { .grid-options-2 { grid-template-columns: 1fr 1fr; } }
+
+    .option-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .option-card:hover:not(:disabled) { border-color: var(--primary); }
+    .option-card.ok { border-color: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .option-card.bad { border-color: var(--error); opacity: 0.6; }
+    .option-card.dim { opacity: 0.5; }
+    .option-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .tray-box {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 2px dashed var(--border);
+      background: var(--content);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 8px;
+    }
+    .my-plate-outer {
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--content);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .my-plate-inner {
+      width: 176px;
+      height: 176px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 6px;
+      padding: 12px;
+    }
+
+    .feedback-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .feedback-banner.ok { border-color: var(--success); }
+    .feedback-banner.bad { border-color: var(--error); }
+    .center-block { text-align: center; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-row">
+        <div>
+          <div class="title-group">
+            <h1>World Breakfast Café</h1>
+            <span class="badge">Exercise 1.2 · ESL</span>
+          </div>
+          <p class="subtitle">Learn the 11 countries and the English food names on every breakfast plate.</p>
+        </div>
+        <div class="controls-row">
+          <label class="pill-control">
+            <span class="muted">Voice:</span>
+            <select id="voiceAccent" class="clean-select">
+              <option value="en-GB">UK (en-GB)</option>
+              <option value="en-US">US (en-US)</option>
+              <option value="en">Auto</option>
+            </select>
+          </label>
+          <button id="sfxToggle" type="button" class="btn btn-sm">Sound: On</button>
+          <button id="resetProgressBtn" type="button" class="btn btn-sm muted">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="header-row" style="margin-bottom:8px;">
+        <div class="controls-row">
+          <strong>Breakfast Mastery</strong>
+          <span id="masteryCountText" class="badge mono">0 / 11 mastered</span>
+        </div>
+        <span class="muted" style="font-size:12px;">Tap any plate below to hear its country & foods</span>
+      </div>
+      <div class="progress-track">
+        <div id="masteryBarFill" class="progress-fill" style="width:0%;"></div>
+      </div>
+      <div id="miniPlateStrip" class="mini-strip"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Game Modes">
+      <button data-mode="menu" class="mode-tab">1. Breakfast Menu</button>
+      <button data-mode="plate" class="mode-tab">2. Build the Plate</button>
+      <button data-mode="quiz" class="mode-tab">3. Breakfast Quiz</button>
+      <button data-mode="sentence" class="mode-tab">4. Sentences & My Breakfast</button>
+    </nav>
+
+    <main id="gameStage" class="card"></main>
+  </div>
+
+  <script>
+    const BREAKFASTS = [
+      {
+        id: "usa", wsNum: 1, country: "The United States of America", shortCountry: "USA", flagId: "usa", bg: "#2D88C4",
+        foods: [
+          { id: "pancakes", label: "pancakes", emoji: "🥞", note: "Soft round cakes cooked on a griddle, often stacked." },
+          { id: "scrambled_eggs", label: "scrambled eggs", emoji: "🍳", note: "Eggs beaten and stirred gently in a pan." },
+          { id: "bacon", label: "bacon", emoji: "🥓", note: "Thin crispy strips of salted pork." }
+        ],
+        sentenceFoods: "pancakes, scrambled eggs, and bacon"
+      },
+      {
+        id: "japan", wsNum: 2, country: "Japan", shortCountry: "Japan", flagId: "japan", bg: "#DFCE50",
+        foods: [
+          { id: "steamed_rice", label: "steamed rice", emoji: "🍚", note: "Warm white rice cooked with steam." },
+          { id: "miso_soup", label: "soup (miso)", emoji: "🥣", note: "A warm savory broth served in a small bowl." },
+          { id: "pickles_side", label: "sliced sausage / side", emoji: "🥢", note: "Small savory side pieces eaten with rice." }
+        ],
+        sentenceFoods: "steamed rice, miso soup, and a savory side"
+      },
+      {
+        id: "india", wsNum: 3, country: "India", shortCountry: "India", flagId: "india", bg: "#88BE4A",
+        foods: [
+          { id: "flatbread_dosa", label: "rolled flatbread (dosa)", emoji: "🫓", note: "A thin rolled crepe or flatbread." },
+          { id: "spiced_veg", label: "spiced vegetables", emoji: "🥘", note: "Warm vegetables cooked with spices and herbs." },
+          { id: "chutney", label: "chutney", emoji: "🥫", note: "Flavorful red or green dipping sauce." }
+        ],
+        sentenceFoods: "rolled flatbread, spiced vegetables, and chutney"
+      },
+      {
+        id: "germany", wsNum: 4, country: "Germany", shortCountry: "Germany", flagId: "germany", bg: "#D9333F",
+        foods: [
+          { id: "sausages", label: "sausages", emoji: "🌭", note: "Savory cooked meat links (bratwurst)." },
+          { id: "boiled_eggs", label: "boiled eggs", emoji: "🥚", note: "Whole eggs cooked in hot water." },
+          { id: "bread_roll", label: "bread roll", emoji: "🥖", note: "A small crusty baked bread bun (Brötchen)." }
+        ],
+        sentenceFoods: "sausages, boiled eggs, and a bread roll"
+      },
+      {
+        id: "vietnam", wsNum: 5, country: "Vietnam", shortCountry: "Vietnam", flagId: "vietnam", bg: "#E1DF4B",
+        foods: [
+          { id: "noodle_soup", label: "noodle soup (phở)", emoji: "🍜", note: "Rice noodles served in hot clear broth." },
+          { id: "fresh_herbs", label: "fresh herbs", emoji: "🌿", note: "Fragrant green mint and basil leaves on top." }
+        ],
+        sentenceFoods: "noodle soup and fresh herbs"
+      },
+      {
+        id: "brazil", wsNum: 6, country: "Brazil", shortCountry: "Brazil", flagId: "brazil", bg: "#88BD49",
+        foods: [
+          { id: "papaya", label: "papaya", emoji: "🥭", note: "Sweet orange tropical fruit with black seeds." },
+          { id: "bread_slices", label: "bread slices", emoji: "🍞", note: "Slices of wholemeal or white bread." }
+        ],
+        sentenceFoods: "fresh papaya and bread"
+      },
+      {
+        id: "uk", wsNum: 7, country: "The United Kingdom", shortCountry: "UK", flagId: "uk", bg: "#3189C6",
+        foods: [
+          { id: "fried_egg", label: "fried egg", emoji: "🍳", note: "An egg cooked flat in a frying pan." },
+          { id: "sausages", label: "sausages", emoji: "🌭", note: "Savory pork sausages." },
+          { id: "bacon", label: "bacon", emoji: "🥓", note: "Grilled or fried strips of bacon." },
+          { id: "tomatoes", label: "tomatoes", emoji: "🍅", note: "Halved cherry tomatoes cooked until warm." }
+        ],
+        sentenceFoods: "a fried egg, sausages, bacon, and tomatoes"
+      },
+      {
+        id: "china", wsNum: 8, country: "China", shortCountry: "China", flagId: "china", bg: "#DC2E3A",
+        foods: [
+          { id: "congee", label: "congee (rice porridge)", emoji: "🥣", note: "Warm, soft rice porridge cooked in water or broth." },
+          { id: "steamed_bun", label: "steamed bun", emoji: "🥟", note: "Soft fluffy white bun steamed over hot water (baozi)." },
+          { id: "fresh_herbs", label: "herbs", emoji: "🌿", note: "Fresh green coriander/parsley garnish." }
+        ],
+        sentenceFoods: "congee, a steamed bun, and herbs"
+      },
+      {
+        id: "italy", wsNum: 9, country: "Italy", shortCountry: "Italy", flagId: "italy", bg: "#88BE4A",
+        foods: [
+          { id: "jam_pastry", label: "jam pastry / tart", emoji: "🥐", note: "A small sweet baked pastry filled with fruit jam." }
+        ],
+        sentenceFoods: "a sweet jam pastry"
+      },
+      {
+        id: "kenya", wsNum: 10, country: "Kenya", shortCountry: "Kenya", flagId: "kenya", bg: "#89BE4B",
+        foods: [
+          { id: "banana", label: "banana", emoji: "🍌", note: "Sweet yellow tropical fruit." },
+          { id: "chapati", label: "flatbread (chapati)", emoji: "🫓", note: "Warm round pan-cooked flatbread." },
+          { id: "porridge", label: "porridge (uji)", emoji: "🥣", note: "Smooth warm grain porridge in a bowl." }
+        ],
+        sentenceFoods: "a banana, flatbread, and porridge"
+      },
+      {
+        id: "australia", wsNum: 11, country: "Australia", shortCountry: "Australia", flagId: "australia", bg: "#2D88C4",
+        foods: [
+          { id: "cornflakes", label: "cornflakes", emoji: "🥣", note: "Crispy toasted corn cereal eaten in a bowl." },
+          { id: "toast_vegemite", label: "toast with Vegemite", emoji: "🍞", note: "Toasted bread spread with dark savory Vegemite." }
+        ],
+        sentenceFoods: "cornflakes and toast with Vegemite"
+      }
+    ];
+
+    const ALL_FOOD_ITEMS = (() => {
+      const map = new Map();
+      BREAKFASTS.forEach((b) => b.foods.forEach((f) => { if (!map.has(f.id)) map.set(f.id, f); }));
+      return [...map.values()];
+    })();
+
+    const MY_BREAKFAST_OPTIONS = [
+      { id: "bread_slices", label: "toast / bread", emoji: "🍞" },
+      { id: "fried_egg", label: "fried egg", emoji: "🍳" },
+      { id: "scrambled_eggs", label: "scrambled eggs", emoji: "🍳" },
+      { id: "boiled_eggs", label: "boiled egg", emoji: "🥚" },
+      { id: "congee", label: "congee", emoji: "🥣" },
+      { id: "steamed_bun", label: "steamed bun", emoji: "🥟" },
+      { id: "noodle_soup", label: "noodles", emoji: "🍜" },
+      { id: "steamed_rice", label: "steamed rice", emoji: "🍚" },
+      { id: "pancakes", label: "pancakes", emoji: "🥞" },
+      { id: "cornflakes", label: "cereal / cornflakes", emoji: "🥣" },
+      { id: "sausages", label: "sausages", emoji: "🌭" },
+      { id: "bacon", label: "bacon", emoji: "🥓" },
+      { id: "banana", label: "banana", emoji: "🍌" },
+      { id: "papaya", label: "papaya / fruit", emoji: "🥭" },
+      { id: "jam_pastry", label: "pastry", emoji: "🥐" },
+      { id: "milk_tea", label: "milk / tea", emoji: "🥛" }
+    ];
+
+    function starPoints(cx, cy, outerR, innerR, points = 5, rotDeg = -90) {
+      const pts = [];
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = ((rotDeg + i * (180 / points)) * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function renderFlagSVG(id) {
+      let inner = "";
+      switch (id) {
+        case "china": inner = `<rect width="300" height="200" fill="#DE2910"/><polygon points="${starPoints(50,50,26,10)}" fill="#FFDE00"/><polygon points="${starPoints(96,24,9,3.6,5,15)}" fill="#FFDE00"/><polygon points="${starPoints(116,44,9,3.6,5,40)}" fill="#FFDE00"/><polygon points="${starPoints(116,72,9,3.6)}" fill="#FFDE00"/><polygon points="${starPoints(96,92,9,3.6,5,-25)}" fill="#FFDE00"/>`; break;
+        case "brazil": inner = `<rect width="300" height="200" fill="#009C3B"/><polygon points="150,22 278,100 150,178 22,100" fill="#FFDF00"/><circle cx="150" cy="100" r="44" fill="#002776"/><path d="M107 88 Q150 78 193 108" stroke="#FFFFFF" stroke-width="8" fill="none"/>`; break;
+        case "japan": inner = `<rect width="300" height="200" fill="#FFFFFF"/><circle cx="150" cy="100" r="54" fill="#BC002D"/>`; break;
+        case "usa": {
+          const sh = 200 / 13;
+          let st = "";
+          for (let i = 0; i < 13; i++) st += `<rect y="${(i*sh).toFixed(1)}" width="300" height="${(sh+0.4).toFixed(1)}" fill="${i%2===0?"#B22234":"#FFFFFF"}"/>`;
+          inner = `${st}<rect width="128" height="${(sh*7).toFixed(1)}" fill="#3C3B6E"/><circle cx="32" cy="28" r="5" fill="#FFF"/><circle cx="64" cy="28" r="5" fill="#FFF"/><circle cx="96" cy="28" r="5" fill="#FFF"/><circle cx="48" cy="54" r="5" fill="#FFF"/><circle cx="80" cy="54" r="5" fill="#FFF"/><circle cx="32" cy="80" r="5" fill="#FFF"/><circle cx="64" cy="80" r="5" fill="#FFF"/><circle cx="96" cy="80" r="5" fill="#FFF"/>`;
+          break;
+        }
+        case "india": inner = `<rect width="300" height="67" y="0" fill="#FF9933"/><rect width="300" height="67" y="66.6" fill="#FFFFFF"/><rect width="300" height="67" y="133.3" fill="#138808"/><circle cx="150" cy="100" r="24" fill="none" stroke="#000080" stroke-width="4"/><circle cx="150" cy="100" r="5" fill="#000080"/>`; break;
+        case "vietnam": inner = `<rect width="300" height="200" fill="#DA251D"/><polygon points="${starPoints(150,100,52,20)}" fill="#FFFF00"/>`; break;
+        case "italy": inner = `<rect width="100" height="200" x="0" fill="#009246"/><rect width="100" height="200" x="100" fill="#FFFFFF"/><rect width="100" height="200" x="200" fill="#CE2B37"/>`; break;
+        case "kenya": inner = `<rect width="300" height="58" y="0" fill="#000000"/><rect width="300" height="12" y="58" fill="#FFFFFF"/><rect width="300" height="60" y="70" fill="#BB0000"/><rect width="300" height="12" y="130" fill="#FFFFFF"/><rect width="300" height="58" y="142" fill="#006600"/><path d="M150 48 C174 68 174 132 150 152 C126 132 126 68 150 48 Z" fill="#BB0000" stroke="#FFFFFF" stroke-width="3"/>`; break;
+        case "germany": inner = `<rect width="300" height="67" y="0" fill="#000000"/><rect width="300" height="67" y="66.6" fill="#DD0000"/><rect width="300" height="67" y="133.3" fill="#FFCE00"/>`; break;
+        case "australia": inner = `<rect width="300" height="200" fill="#00008B"/><rect width="140" height="95" fill="#012169"/><path d="M0,0 L140,95 M140,0 L0,95" stroke="#FFF" stroke-width="16"/><path d="M70,0 V95 M0,47.5 H140" stroke="#FFF" stroke-width="24"/><path d="M70,0 V95 M0,47.5 H140" stroke="#C8102E" stroke-width="14"/><polygon points="${starPoints(70,145,20,8,7)}" fill="#FFF"/><polygon points="${starPoints(225,45,10,4,7)}" fill="#FFF"/><polygon points="${starPoints(195,95,10,4,7)}" fill="#FFF"/><polygon points="${starPoints(250,88,10,4,7)}" fill="#FFF"/><polygon points="${starPoints(225,155,10,4,7)}" fill="#FFF"/>`; break;
+        case "uk": inner = `<rect width="300" height="200" fill="#012169"/><path d="M0,0 L300,200 M300,0 L0,200" stroke="#FFF" stroke-width="38"/><path d="M0,0 L300,200 M300,0 L0,200" stroke="#C8102E" stroke-width="15"/><path d="M150,0 V200 M0,100 H300" stroke="#FFF" stroke-width="56"/><path d="M150,0 V200 M0,100 H300" stroke="#C8102E" stroke-width="32"/>`; break;
+      }
+      return `<svg viewBox="0 0 300 200" class="flag-svg" aria-hidden="true">${inner}</svg>`;
+    }
+
+    function renderPlateSVG(breakfastId) {
+      const b = BREAKFASTS.find((item) => item.id === breakfastId);
+      const bg = b ? b.bg : "#64748b";
+      let foodSvg = "";
+      switch (breakfastId) {
+        case "usa":
+          foodSvg = `<ellipse cx="96" cy="96" rx="44" ry="38" fill="#C98A4B"/><ellipse cx="92" cy="86" rx="42" ry="36" fill="#DBA15E"/><ellipse cx="89" cy="78" rx="40" ry="34" fill="#E6B472"/><rect x="82" y="72" width="14" height="12" rx="2" fill="#FDE047"/><path d="M126 116 Q148 98 168 116 Q178 134 156 146 Q134 148 124 134 Z" fill="#FACC15"/><circle cx="144" cy="122" r="9" fill="#FDE047"/><circle cx="158" cy="132" r="8" fill="#EAB308"/><path d="M84 142 Q102 130 120 144 Q138 156 154 148" stroke="#991B1B" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M84 142 Q102 130 120 144 Q138 156 154 148" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M76 158 Q96 146 114 158 Q132 170 148 162" stroke="#7F1D1D" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M76 158 Q96 146 114 158 Q132 170 148 162" stroke="#FECACA" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+          break;
+        case "japan":
+          foodSvg = `<circle cx="120" cy="84" r="36" fill="#FACC15" stroke="#EAB308" stroke-width="3"/><circle cx="120" cy="84" r="29" fill="#D9B468"/><circle cx="114" cy="80" r="6" fill="#F3E8C8" opacity="0.6"/><path d="M72 138 Q88 108 122 124 Q142 146 124 166 Q94 176 74 158 Z" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/><circle cx="96" cy="142" r="2" fill="#CBD5E1"/><circle cx="108" cy="148" r="2" fill="#CBD5E1"/><circle cx="118" cy="138" r="2" fill="#CBD5E1"/><ellipse cx="156" cy="132" rx="12" ry="7" transform="rotate(-25 156 132)" fill="#7F1D1D"/><ellipse cx="166" cy="146" rx="12" ry="7" transform="rotate(-20 166 146)" fill="#991B1B"/><ellipse cx="148" cy="152" rx="11" ry="6" transform="rotate(15 148 152)" fill="#7F1D1D"/>`;
+          break;
+        case "india":
+          foodSvg = `<rect x="64" y="88" width="28" height="82" rx="12" transform="rotate(12 78 129)" fill="#EFE3B8" stroke="#D6C48B" stroke-width="2"/><circle cx="138" cy="108" r="26" fill="#65A30D"/><circle cx="130" cy="102" r="7" fill="#DC2626"/><circle cx="148" cy="112" r="8" fill="#15803D"/><circle cx="138" cy="120" r="6" fill="#F97316"/><path d="M126 148 Q144 136 164 148 Q166 166 144 168 Q124 164 126 148 Z" fill="#EA580C"/><circle cx="158" cy="134" r="9" fill="#DC2626"/>`;
+          break;
+        case "germany":
+          foodSvg = `<rect x="62" y="86" width="22" height="72" rx="11" transform="rotate(-12 73 122)" fill="#7C2D12"/><rect x="86" y="76" width="22" height="76" rx="11" transform="rotate(-8 97 114)" fill="#9A3412"/><rect x="110" y="72" width="20" height="68" rx="10" transform="rotate(6 120 106)" fill="#7C2D12"/><ellipse cx="156" cy="104" rx="28" ry="22" fill="#E29A48" stroke="#B45309" stroke-width="2"/><path d="M140 94 Q156 106 172 94" stroke="#92400E" stroke-width="3" fill="none"/><ellipse cx="122" cy="158" rx="18" ry="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><ellipse cx="158" cy="148" rx="18" ry="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>`;
+          break;
+        case "vietnam":
+          foodSvg = `<circle cx="120" cy="120" r="46" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/><circle cx="120" cy="120" r="39" fill="#EFE4B0"/><path d="M90 112 Q120 96 148 118 M88 128 Q120 144 152 122 M96 104 Q126 130 142 142" stroke="#FEF9C3" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="116" cy="108" rx="14" ry="8" transform="rotate(-25 116 108)" fill="#15803D"/><ellipse cx="136" cy="112" rx="13" ry="7" transform="rotate(30 136 112)" fill="#16A34A"/><ellipse cx="126" cy="124" rx="12" ry="7" transform="rotate(-10 126 124)" fill="#15803D"/>`;
+          break;
+        case "brazil":
+          foodSvg = `<ellipse cx="96" cy="114" rx="34" ry="52" transform="rotate(18 96 114)" fill="#F97316" stroke="#65A30D" stroke-width="4"/><ellipse cx="96" cy="114" rx="15" ry="28" transform="rotate(18 96 114)" fill="#78350F"/><circle cx="94" cy="104" r="3" fill="#1E293B"/><circle cx="100" cy="114" r="3" fill="#1E293B"/><circle cx="92" cy="122" r="3" fill="#1E293B"/><circle cx="98" cy="128" r="3" fill="#1E293B"/><rect x="128" y="100" width="44" height="40" rx="6" transform="rotate(-10 150 120)" fill="#D6A673" stroke="#92400E" stroke-width="2"/><rect x="124" y="132" width="46" height="38" rx="6" transform="rotate(8 147 151)" fill="#C68E53" stroke="#92400E" stroke-width="2"/>`;
+          break;
+        case "uk":
+          foodSvg = `<circle cx="88" cy="84" r="10" fill="#DC2626"/><circle cx="110" cy="78" r="10" fill="#EF4444"/><circle cx="76" cy="102" r="9" fill="#DC2626"/><circle cx="98" cy="102" r="9" fill="#EF4444"/><path d="M126 74 Q158 68 164 98 Q166 122 140 122 Q120 116 126 74 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/><circle cx="144" cy="96" r="13" fill="#FACC15"/><rect x="74" y="128" width="60" height="18" rx="9" transform="rotate(18 104 137)" fill="#7C2D12"/><rect x="70" y="148" width="62" height="18" rx="9" transform="rotate(12 101 157)" fill="#9A3412"/><path d="M138 124 Q156 132 162 158" stroke="#991B1B" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M138 124 Q156 132 162 158" stroke="#FECACA" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+          break;
+        case "china":
+          foodSvg = `<circle cx="102" cy="120" r="38" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><circle cx="102" cy="120" r="31" fill="#F8FAFC"/><ellipse cx="116" cy="112" rx="12" ry="7" fill="#16A34A"/><ellipse cx="122" cy="124" rx="10" ry="6" transform="rotate(35 122 124)" fill="#15803D"/><circle cx="154" cy="128" r="24" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><path d="M154 116 L154 126 M146 120 L154 126 M162 120 L154 126 M148 132 L154 126 M160 132 L154 126" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>`;
+          break;
+        case "italy":
+          foodSvg = `<circle cx="120" cy="120" r="38" fill="#E3B26A" stroke="#B45309" stroke-width="3"/><circle cx="120" cy="120" r="24" fill="#881337"/><circle cx="114" cy="115" r="7" fill="#BE123C" opacity="0.7"/>`;
+          break;
+        case "kenya":
+          foodSvg = `<path d="M72 90 Q58 130 88 164 Q76 128 84 94 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/><ellipse cx="132" cy="86" rx="34" ry="22" fill="#E7C58B" stroke="#A16207" stroke-width="2"/><circle cx="124" cy="84" r="3" fill="#92400E" opacity="0.5"/><circle cx="144" cy="90" r="4" fill="#92400E" opacity="0.4"/><circle cx="132" cy="138" r="34" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="132" cy="138" r="27" fill="#EDE6CE"/>`;
+          break;
+        case "australia":
+          foodSvg = `<circle cx="102" cy="92" r="36" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="102" cy="92" r="29" fill="#F59E0B"/><ellipse cx="94" cy="84" rx="8" ry="5" fill="#FDE047"/><ellipse cx="112" cy="92" rx="8" ry="5" fill="#FBBF24"/><ellipse cx="98" cy="102" rx="9" ry="5" fill="#FDE047"/><polygon points="88,162 128,124 146,162" fill="#D97706" stroke="#92400E" stroke-width="2"/><polygon points="98,158 126,132 138,158" fill="#451A03"/><polygon points="122,126 168,118 164,158" fill="#D97706" stroke="#92400E" stroke-width="2"/><polygon points="130,128 162,124 159,150" fill="#451A03"/>`;
+          break;
+      }
+      return `<svg viewBox="0 0 240 240" class="plate-svg" aria-hidden="true"><rect width="240" height="240" fill="${bg}"/><circle cx="120" cy="123" r="84" fill="#000000" opacity="0.12"/><circle cx="120" cy="120" r="82" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="3"/><circle cx="120" cy="120" r="64" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>${foodSvg}</svg>`;
+    }
+
+    const STORAGE_KEY = "esl_breakfast_mastered_v1";
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return new Set(parsed);
+        }
+      } catch (e) {}
+      return new Set();
+    }
+    function saveMastered() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.mastered])); } catch (e) {} }
+
+    const state = {
+      mode: "menu", sfxEnabled: true, accent: "en-GB", mastered: loadMastered(),
+      menuIdx: 0, menuFilter: "all", menuHideCountry: false, menuHideFoods: false, menuShowWsNum: false, activeFoodNote: null,
+      plateSubMode: "tag", plateDeck: [], plateIdx: 0, plateChoices: [], platePickedIds: new Set(), plateWrongIds: new Set(), plateScore: 0,
+      quizType: "clueToCountry", quizDeck: [], quizIdx: 0, quizOptions: [], quizAnswered: null, quizScore: 0, quizStreak: 0, quizMissed: [],
+      sentenceSubMode: "builder", sentDeck: [], sentIdx: 0, sentPool: [], sentPicked: [], sentResult: null, sentScore: 0,
+      mySelectedFoods: ["bread_slices", "fried_egg"], myTense: "ate"
+    };
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination); o.type = "sine";
+            const t = now + idx * 0.08;
+            o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            o.start(t); o.stop(t + 0.3);
+          });
+          return;
+        }
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "good") {
+          osc.type = "sine"; osc.frequency.setValueAtTime(523.25, now); osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/\([^)]*\)/g, "").trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = state.accent === "en" ? "en-GB" : state.accent;
+        utter.rate = 0.88;
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length) {
+          const match = voices.find((v) => v.lang.startsWith(utter.lang)) || voices.find((v) => v.lang.startsWith("en"));
+          if (match) utter.voice = match;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getBreakfast(id) { return BREAKFASTS.find((b) => b.id === id); }
+    function markMastered(id, isMastered) {
+      if (isMastered) state.mastered.add(id); else state.mastered.delete(id);
+      saveMastered(); renderMasteryBar();
+    }
+
+    function renderMasteryBar() {
+      const count = state.mastered.size;
+      document.getElementById("masteryCountText").textContent = `${count} / ${BREAKFASTS.length} mastered`;
+      document.getElementById("masteryBarFill").style.width = `${Math.round((count / BREAKFASTS.length) * 100)}%`;
+      const strip = document.getElementById("miniPlateStrip");
+      strip.innerHTML = BREAKFASTS.map((b) => {
+        const done = state.mastered.has(b.id);
+        return `<button type="button" data-speak-b="${b.id}" title="${b.country}: ${b.sentenceFoods}" class="mini-plate-btn ${done ? "done" : ""}"><div class="plate-frame">${renderPlateSVG(b.id)}</div><span class="mini-plate-label">${done ? "✓" : `#${b.wsNum}`}</span></button>`;
+      }).join("");
+      strip.querySelectorAll("[data-speak-b]").forEach((btn) => btn.addEventListener("click", () => {
+        const b = getBreakfast(btn.dataset.speakB);
+        if (b) speakText(`${b.country}. ${b.sentenceFoods}`);
+      }));
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".mode-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === state.mode));
+    }
+
+    function getMenuList() {
+      if (state.menuFilter === "unmastered") {
+        const list = BREAKFASTS.filter((b) => !state.mastered.has(b.id));
+        return list.length ? list : BREAKFASTS;
+      }
+      return BREAKFASTS;
+    }
+
+    function renderMenuMode() {
+      const list = getMenuList();
+      if (state.menuIdx >= list.length) state.menuIdx = 0;
+      const b = list[state.menuIdx];
+      const isMastered = state.mastered.has(b.id);
+      const stage = document.getElementById("gameStage");
+
+      stage.innerHTML = `
+        <div class="toolbar">
+          <div class="controls-row">
+            <select id="menuFilterSelect" class="pill-control">
+              <option value="all" ${state.menuFilter === "all" ? "selected" : ""}>All 11 Breakfasts</option>
+              <option value="unmastered" ${state.menuFilter === "unmastered" ? "selected" : ""}>Needs Practice (${BREAKFASTS.length - state.mastered.size})</option>
+            </select>
+            <label class="pill-control"><input id="hideCountryToggle" type="checkbox" ${state.menuHideCountry ? "checked" : ""} /><span>Hide Country</span></label>
+            <label class="pill-control"><input id="hideFoodsToggle" type="checkbox" ${state.menuHideFoods ? "checked" : ""} /><span>Hide Food Words</span></label>
+            <label class="pill-control"><input id="wsNumToggle" type="checkbox" ${state.menuShowWsNum ? "checked" : ""} /><span>Worksheet #</span></label>
+          </div>
+          <span class="mono muted" style="font-size:12px;">${state.menuIdx + 1} / ${list.length}</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="plate-frame" style="max-width:280px;margin:0 auto;">${renderPlateSVG(b.id)}</div>
+            ${state.menuShowWsNum ? `<p class="muted" style="text-align:center;font-size:12px;margin:8px 0 0;">Worksheet Exercise 1.2 · Photo #<strong>${b.wsNum}</strong></p>` : ""}
+          </div>
+
+          <div class="stack">
+            <div class="info-box">
+              ${state.menuHideCountry ? `
+                <div class="header-row">
+                  <span class="muted">Which country is this breakfast from?</span>
+                  <button id="revealCountryBtn" type="button" class="btn btn-primary btn-sm">Reveal Country</button>
+                </div>
+              ` : `
+                <div class="header-row">
+                  <div class="controls-row" style="flex-wrap:nowrap;">
+                    <div class="flag-frame" style="width:46px;flex-shrink:0;">${renderFlagSVG(b.flagId)}</div>
+                    <h2>${b.country}</h2>
+                  </div>
+                  <button id="speakCountryBtn" type="button" class="btn btn-primary btn-sm">🔊 Hear</button>
+                </div>
+              `}
+            </div>
+
+            <div class="info-box stack" style="gap:8px;">
+              <span class="muted" style="font-size:12px;font-weight:700;">FOOD ITEMS ON THE PLATE (TAP TO HEAR)</span>
+              ${state.menuHideFoods ? `
+                <div class="header-row">
+                  <span class="muted">Name the food items in English out loud!</span>
+                  <button id="revealFoodsBtn" type="button" class="btn btn-primary btn-sm">Reveal Foods</button>
+                </div>
+              ` : `
+                <div class="chips-wrap">
+                  ${b.foods.map((f) => `<button type="button" data-food-chip="${f.id}" class="food-chip ${state.activeFoodNote === f.id ? "active" : ""}"><span>${f.emoji}</span><span>${f.label}</span><span class="muted">🔊</span></button>`).join("")}
+                </div>
+                ${state.activeFoodNote ? (() => {
+                  const active = b.foods.find((x) => x.id === state.activeFoodNote);
+                  return active ? `<p class="muted" style="font-size:12px;margin:0;"><strong>${active.label}:</strong> ${active.note}</p>` : "";
+                })() : `<p class="muted" style="font-size:12px;margin:0;">Tap any food word to hear it and see its meaning.</p>`}
+              `}
+            </div>
+
+            <div class="info-box header-row">
+              <span style="font-size:13px;">
+                ${state.menuHideCountry || state.menuHideFoods
+                  ? `<span class="muted">Reveal both to hear the full English sentence.</span>`
+                  : `<em>"In ${b.country}, people eat ${b.sentenceFoods} for breakfast."</em>`}
+              </span>
+              ${!state.menuHideCountry && !state.menuHideFoods ? `<button id="speakSentenceBtn" type="button" class="btn btn-sm">🔊 Sentence</button>` : ""}
+            </div>
+
+            <div class="header-row">
+              <button id="toggleMasteredBtn" type="button" class="btn ${isMastered ? "btn-success-outline" : ""}">${isMastered ? "✓ Mastered" : "Mark as Mastered"}</button>
+              <div class="controls-row">
+                <button id="prevMenuBtn" type="button" class="btn">← Prev</button>
+                <button id="nextMenuBtn" type="button" class="btn btn-primary">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("menuFilterSelect").addEventListener("change", (e) => { state.menuFilter = e.target.value; state.menuIdx = 0; state.activeFoodNote = null; renderMenuMode(); });
+      document.getElementById("hideCountryToggle").addEventListener("change", (e) => { state.menuHideCountry = e.target.checked; renderMenuMode(); });
+      document.getElementById("hideFoodsToggle").addEventListener("change", (e) => { state.menuHideFoods = e.target.checked; renderMenuMode(); });
+      document.getElementById("wsNumToggle").addEventListener("change", (e) => { state.menuShowWsNum = e.target.checked; renderMenuMode(); });
+      const rc = document.getElementById("revealCountryBtn"); if (rc) rc.addEventListener("click", () => { state.menuHideCountry = false; speakText(b.country); renderMenuMode(); });
+      const rf = document.getElementById("revealFoodsBtn"); if (rf) rf.addEventListener("click", () => { state.menuHideFoods = false; renderMenuMode(); });
+      const sc = document.getElementById("speakCountryBtn"); if (sc) sc.addEventListener("click", () => speakText(b.country));
+      const ss = document.getElementById("speakSentenceBtn"); if (ss) ss.addEventListener("click", () => speakText(`In ${b.country}, people eat ${b.sentenceFoods} for breakfast.`));
+      stage.querySelectorAll("[data-food-chip]").forEach((btn) => btn.addEventListener("click", () => {
+        const food = b.foods.find((f) => f.id === btn.dataset.foodChip);
+        if (food) { state.activeFoodNote = food.id; speakText(food.label); renderMenuMode(); }
+      }));
+      document.getElementById("toggleMasteredBtn").addEventListener("click", () => { markMastered(b.id, !isMastered); playTone(!isMastered ? "good" : "try"); renderMenuMode(); });
+      document.getElementById("prevMenuBtn").addEventListener("click", () => { state.menuIdx = (state.menuIdx - 1 + list.length) % list.length; state.activeFoodNote = null; renderMenuMode(); });
+      document.getElementById("nextMenuBtn").addEventListener("click", () => { state.menuIdx = (state.menuIdx + 1) % list.length; state.activeFoodNote = null; renderMenuMode(); });
+    }
+
+    function startPlateGame() { state.plateDeck = shuffle(BREAKFASTS); state.plateIdx = 0; state.plateScore = 0; setupPlateQuestion(); renderPlateMode(); }
+    function setupPlateQuestion() {
+      state.platePickedIds = new Set(); state.plateWrongIds = new Set();
+      if (state.plateIdx >= state.plateDeck.length) return;
+      const target = state.plateDeck[state.plateIdx];
+      const targetIds = new Set(target.foods.map((f) => f.id));
+      const distractors = shuffle(ALL_FOOD_ITEMS.filter((f) => !targetIds.has(f.id))).slice(0, Math.max(3, 6 - target.foods.length));
+      state.plateChoices = shuffle([...target.foods, ...distractors]);
+    }
+
+    function renderPlateMode() {
+      if (!state.plateDeck.length) { startPlateGame(); return; }
+      const stage = document.getElementById("gameStage");
+      if (state.plateIdx >= state.plateDeck.length) {
+        playTone("win");
+        stage.innerHTML = `<div class="center-block stack"><div style="font-size:36px;">🍽️</div><h2>All 11 Orders Served!</h2><p class="muted" style="margin:0;">Clean plates (zero wrong taps): <strong>${state.plateScore} / ${state.plateDeck.length}</strong></p><div><button id="restartPlateBtn" type="button" class="btn btn-primary">Play Again</button></div></div>`;
+        document.getElementById("restartPlateBtn").addEventListener("click", startPlateGame);
+        return;
+      }
+
+      const target = state.plateDeck[state.plateIdx];
+      const allFound = target.foods.every((f) => state.platePickedIds.has(f.id));
+      const isServe = state.plateSubMode === "serve";
+
+      stage.innerHTML = `
+        <div class="toolbar">
+          <div class="controls-row">
+            <button id="subTagBtn" type="button" class="btn btn-sm ${!isServe ? "btn-primary" : ""}">Tag the Plate</button>
+            <button id="subServeBtn" type="button" class="btn btn-sm ${isServe ? "btn-primary" : ""}">Serve the Customer</button>
+          </div>
+          <span class="mono" style="font-size:12px;">Plate ${state.plateIdx + 1}/${state.plateDeck.length} · Found: ${state.platePickedIds.size}/${target.foods.length}</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="center-block stack">
+            ${!isServe || allFound
+              ? `<div class="plate-frame" style="max-width:240px;margin:0 auto;">${renderPlateSVG(target.id)}</div>`
+              : `<div class="tray-box"><span class="muted" style="font-size:12px;font-weight:700;">SERVING TRAY</span><div class="chips-wrap" style="justify-content:center;">${state.platePickedIds.size === 0 ? `<span class="muted" style="font-size:12px;">Tap ${target.foods.length} foods to add them!</span>` : [...state.platePickedIds].map((fid) => { const f = ALL_FOOD_ITEMS.find((x) => x.id === fid); return `<span class="badge">${f.emoji} ${f.label}</span>`; }).join("")}</div></div>`
+            }
+            <div class="info-box" style="display:inline-flex;align-items:center;gap:8px;margin:0 auto;">
+              <div class="flag-frame" style="width:28px;">${renderFlagSVG(target.flagId)}</div>
+              <strong>${target.country}</strong>
+            </div>
+          </div>
+
+          <div class="stack">
+            <p class="muted" style="margin:0;">
+              ${isServe ? `A customer from <strong>${target.country}</strong> ordered breakfast. Tap the <strong>${target.foods.length}</strong> food items they eat:` : `Look at this breakfast from <strong>${target.country}</strong>. Tap the <strong>${target.foods.length}</strong> food items on the plate:`}
+            </p>
+            <div class="grid-options-2">
+              ${state.plateChoices.map((choice) => {
+                const picked = state.platePickedIds.has(choice.id), wrong = state.plateWrongIds.has(choice.id);
+                return `<button type="button" data-plate-choice="${choice.id}" ${picked || wrong || allFound ? "disabled" : ""} class="option-card ${picked ? "ok" : wrong ? "bad" : ""}"><span>${choice.emoji}</span><span>${choice.label}</span>${picked ? `<span style="margin-left:auto;color:var(--success);">✓</span>` : ""}</button>`;
+              }).join("")}
+            </div>
+            ${allFound ? `
+              <div class="feedback-banner ok">
+                <div><strong style="color:var(--success);">Order Ready!</strong> ${target.country}: ${target.sentenceFoods}.</div>
+                <button id="nextPlateBtn" type="button" class="btn btn-primary btn-sm">${state.plateIdx + 1 >= state.plateDeck.length ? "Finish →" : "Next Order →"}</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("subTagBtn").addEventListener("click", () => { state.plateSubMode = "tag"; startPlateGame(); });
+      document.getElementById("subServeBtn").addEventListener("click", () => { state.plateSubMode = "serve"; startPlateGame(); });
+      stage.querySelectorAll("[data-plate-choice]").forEach((btn) => btn.addEventListener("click", () => {
+        const id = btn.dataset.plateChoice, targetIds = new Set(target.foods.map((f) => f.id));
+        const choiceObj = state.plateChoices.find((c) => c.id === id);
+        if (targetIds.has(id)) {
+          state.platePickedIds.add(id);
+          if (choiceObj) speakText(choiceObj.label);
+          if (target.foods.every((f) => state.platePickedIds.has(f.id))) {
+            if (state.plateWrongIds.size === 0) state.plateScore++;
+            markMastered(target.id, true);
+          }
+          playTone("good");
+        } else {
+          state.plateWrongIds.add(id); playTone("try");
+        }
+        renderPlateMode();
+      }));
+      const nb = document.getElementById("nextPlateBtn");
+      if (nb) nb.addEventListener("click", () => { state.plateIdx++; setupPlateQuestion(); renderPlateMode(); });
+    }
+
+    function startQuiz(customDeck = null) { state.quizDeck = shuffle(customDeck ? [...customDeck] : [...BREAKFASTS]); state.quizIdx = 0; state.quizScore = 0; state.quizStreak = 0; state.quizMissed = []; prepareQuizQ(); renderQuizMode(); }
+    function prepareQuizQ() {
+      state.quizAnswered = null;
+      if (state.quizIdx >= state.quizDeck.length) return;
+      const target = state.quizDeck[state.quizIdx];
+      state.quizOptions = shuffle([target, ...shuffle(BREAKFASTS.filter((b) => b.id !== target.id)).slice(0, 3)]);
+    }
+
+    function renderQuizMode() {
+      if (!state.quizDeck.length) { startQuiz(); return; }
+      const stage = document.getElementById("gameStage");
+      if (state.quizIdx >= state.quizDeck.length) {
+        const total = state.quizDeck.length, pct = Math.round((state.quizScore / total) * 100);
+        playTone("win");
+        stage.innerHTML = `
+          <div class="center-block stack">
+            <div style="font-size:36px;">${pct >= 80 ? "🏆" : "🌟"}</div>
+            <h2>${pct >= 80 ? "Breakfast Expert!" : "Good Effort!"}</h2>
+            <p class="muted" style="margin:0;">Score: <strong>${state.quizScore} / ${total}</strong> (${pct}%)</p>
+            ${state.quizMissed.length ? `
+              <div class="info-box stack" style="text-align:left;max-width:520px;margin:8px auto;">
+                <span class="muted" style="font-size:12px;font-weight:700;">REVIEW TOGETHER:</span>
+                ${state.quizMissed.map((m) => `<button type="button" data-qrev="${m.id}" class="option-card" style="padding:8px;"><div class="plate-frame" style="width:48px;flex-shrink:0;">${renderPlateSVG(m.id)}</div><div><div style="font-size:13px;">${m.country}</div><div class="muted" style="font-size:12px;font-weight:400;">${m.sentenceFoods}</div></div></button>`).join("")}
+              </div>
+            ` : `<p style="color:var(--success);font-weight:600;">Perfect score! You matched every breakfast.</p>`}
+            <div class="controls-row" style="justify-content:center;">
+              ${state.quizMissed.length ? `<button id="retryQMissedBtn" type="button" class="btn btn-primary">Practice Missed (${state.quizMissed.length})</button>` : ""}
+              <button id="newQuizBtn" type="button" class="btn">Play Again</button>
+            </div>
+          </div>
+        `;
+        stage.querySelectorAll("[data-qrev]").forEach((b) => b.addEventListener("click", () => { const br = getBreakfast(b.dataset.qrev); if (br) speakText(`${br.country}. ${br.sentenceFoods}`); }));
+        const rm = document.getElementById("retryQMissedBtn"); if (rm) rm.addEventListener("click", () => startQuiz(state.quizMissed));
+        document.getElementById("newQuizBtn").addEventListener("click", () => startQuiz());
+        return;
+      }
+
+      const target = state.quizDeck[state.quizIdx];
+      const isClue = state.quizType === "clueToCountry";
+      stage.innerHTML = `
+        <div class="stack">
+          <div class="toolbar">
+            <select id="quizTypeSelect" class="pill-control">
+              <option value="clueToCountry" ${isClue ? "selected" : ""}>Food Words Clue → Country</option>
+              <option value="plateToCountry" ${!isClue ? "selected" : ""}>Breakfast Plate → Country</option>
+            </select>
+            <div class="mono" style="font-size:12px;">Q ${state.quizIdx + 1}/${state.quizDeck.length} · <strong style="color:var(--success);">Score: ${state.quizScore}</strong> ${state.quizStreak > 1 ? `· 🔥 ${state.quizStreak}` : ""}</div>
+          </div>
+          <div class="center-block stack" style="padding:4px 0;">
+            ${isClue ? `
+              <p class="muted" style="margin:0;">Which country eats this for breakfast?</p>
+              <div class="info-box stack" style="max-width:460px;margin:0 auto;align-items:center;">
+                <div class="chips-wrap" style="justify-content:center;">${target.foods.map((f) => `<span class="badge" style="font-size:13px;padding:6px 10px;">${f.emoji} ${f.label}</span>`).join("")}</div>
+                <button id="speakClueBtn" type="button" class="btn btn-sm">🔊 Hear Food Clue</button>
+              </div>
+            ` : `
+              <p class="muted" style="margin:0;">Which country does this breakfast plate come from?</p>
+              <div class="plate-frame" style="max-width:210px;margin:0 auto;">${renderPlateSVG(target.id)}</div>
+            `}
+          </div>
+          <div class="grid-options-2">
+            ${state.quizOptions.map((opt, idx) => {
+              let cls = "";
+              if (state.quizAnswered !== null) {
+                if (opt.id === target.id) cls = "ok";
+                else if (opt.id === state.quizAnswered) cls = "bad";
+                else cls = "dim";
+              }
+              return `<button type="button" data-qopt="${opt.id}" ${state.quizAnswered !== null ? "disabled" : ""} class="option-card ${cls}"><span class="option-num mono">${idx + 1}</span><div class="flag-frame" style="width:36px;flex-shrink:0;">${renderFlagSVG(opt.flagId)}</div><span>${opt.country}</span></button>`;
+            }).join("")}
+          </div>
+          ${state.quizAnswered !== null ? `
+            <div class="feedback-banner ${state.quizAnswered === target.id ? "ok" : "bad"}">
+              <div class="controls-row" style="flex-wrap:nowrap;">
+                <div class="plate-frame" style="width:48px;flex-shrink:0;">${renderPlateSVG(target.id)}</div>
+                <div>${state.quizAnswered === target.id ? `<strong style="color:var(--success);">Correct!</strong>` : `<strong style="color:var(--error);">Answer:</strong>`} In <strong>${target.country}</strong>, people eat ${target.sentenceFoods}.</div>
+              </div>
+              <button id="quizNextBtn" type="button" class="btn btn-primary btn-sm">${state.quizIdx + 1 >= state.quizDeck.length ? "See Results →" : "Next →"}</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("quizTypeSelect").addEventListener("change", (e) => { state.quizType = e.target.value; startQuiz(); });
+      const sc = document.getElementById("speakClueBtn"); if (sc) sc.addEventListener("click", () => speakText(target.sentenceFoods));
+      stage.querySelectorAll("[data-qopt]").forEach((btn) => btn.addEventListener("click", () => {
+        if (state.quizAnswered !== null) return;
+        const picked = btn.dataset.qopt; state.quizAnswered = picked;
+        if (picked === target.id) { state.quizScore++; state.quizStreak++; markMastered(target.id, true); playTone("good"); }
+        else { state.quizStreak = 0; if (!state.quizMissed.some((m) => m.id === target.id)) state.quizMissed.push(target); playTone("try"); }
+        speakText(`${target.country}. ${target.sentenceFoods}`); renderQuizMode();
+      }));
+      const nb = document.getElementById("quizNextBtn"); if (nb) nb.addEventListener("click", () => { state.quizIdx++; prepareQuizQ(); renderQuizMode(); });
+    }
+
+    function startSentenceGame() { state.sentDeck = shuffle(BREAKFASTS); state.sentIdx = 0; state.sentScore = 0; setupSentenceCard(); renderSentenceMode(); }
+    function setupSentenceCard() {
+      state.sentPicked = []; state.sentResult = null;
+      if (state.sentIdx >= state.sentDeck.length) return;
+      const target = state.sentDeck[state.sentIdx], other = shuffle(BREAKFASTS.filter((b) => b.id !== target.id))[0];
+      const chunks = ["In", target.country + ",", "people eat", target.sentenceFoods, "for breakfast."];
+      state.sentExpected = chunks.join(" ");
+      state.sentPool = shuffle([...chunks, other.shortCountry + ",", other.foods[0].label]);
+    }
+    function formatMyBreakfastList(ids) {
+      const labels = ids.map((id) => { const item = MY_BREAKFAST_OPTIONS.find((x) => x.id === id); return item ? item.label : id; });
+      if (!labels.length) return "...";
+      if (labels.length === 1) return labels[0];
+      if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+      return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
+    }
+
+    function renderSentenceMode() {
+      if (!state.sentDeck.length) startSentenceGame();
+      const stage = document.getElementById("gameStage");
+      const isMy = state.sentenceSubMode === "mybreakfast";
+
+      if (!isMy && state.sentIdx >= state.sentDeck.length) {
+        playTone("win");
+        stage.innerHTML = `<div class="center-block stack"><div style="font-size:36px;">💬</div><h2>Sentence Practice Complete!</h2><p class="muted" style="margin:0;">You built <strong>${state.sentScore} / ${state.sentDeck.length}</strong> English sentences cleanly.</p><div class="controls-row" style="justify-content:center;"><button id="restartSentBtn" type="button" class="btn btn-primary">Play Again</button><button id="goMyBreakfastBtn" type="button" class="btn">Try "Your Breakfast Today!" →</button></div></div>`;
+        document.getElementById("restartSentBtn").addEventListener("click", startSentenceGame);
+        document.getElementById("goMyBreakfastBtn").addEventListener("click", () => { state.sentenceSubMode = "mybreakfast"; renderSentenceMode(); });
+        return;
+      }
+
+      const target = !isMy ? state.sentDeck[state.sentIdx] : null;
+      const builtText = !isMy ? state.sentPicked.map((i) => state.sentPool[i]).join(" ") : "";
+      const mySentence = state.mySelectedFoods.length
+        ? (state.myTense === "ate" ? `For breakfast today, I ate ${formatMyBreakfastList(state.mySelectedFoods)}.` : `For breakfast tomorrow, I want to eat ${formatMyBreakfastList(state.mySelectedFoods)}.`)
+        : "Tap food items below to build your breakfast plate!";
+
+      stage.innerHTML = `
+        <div class="toolbar">
+          <div class="controls-row">
+            <button id="subBuilderBtn" type="button" class="btn btn-sm ${!isMy ? "btn-primary" : ""}">Sentence Builder</button>
+            <button id="subMyBreakfastBtn" type="button" class="btn btn-sm ${isMy ? "btn-primary" : ""}">Your Breakfast Today!</button>
+          </div>
+          ${!isMy ? `<span class="mono" style="font-size:12px;">${state.sentIdx + 1}/${state.sentDeck.length} · Score: ${state.sentScore}</span>` : ""}
+        </div>
+
+        ${!isMy ? `
+          <div class="grid-2">
+            <div class="center-block stack">
+              <div class="plate-frame" style="max-width:220px;margin:0 auto;">${renderPlateSVG(target.id)}</div>
+              <div class="info-box" style="display:inline-flex;align-items:center;gap:8px;margin:0 auto;"><div class="flag-frame" style="width:24px;">${renderFlagSVG(target.flagId)}</div><strong style="font-size:12px;">${target.country}</strong></div>
+            </div>
+            <div class="stack">
+              <p class="muted" style="margin:0;">Tap the English chunks in order to describe this breakfast:</p>
+              <div class="info-box header-row" style="min-height:60px;">
+                <span style="${builtText ? "font-weight:600;" : "color:var(--muted-foreground);"}">${builtText || "Tap chunks below..."}</span>
+                ${state.sentPicked.length && !state.sentResult ? `<button id="sentUndoBtn" type="button" class="btn btn-sm">⌫ Undo</button>` : ""}
+              </div>
+              <div class="chips-wrap">
+                ${state.sentPool.map((chunk, idx) => `<button type="button" data-schunk="${idx}" ${state.sentPicked.includes(idx) || state.sentResult ? "disabled" : ""} class="food-chip" style="${state.sentPicked.includes(idx) ? "opacity:0.3;" : ""}">${chunk}</button>`).join("")}
+              </div>
+              ${!state.sentResult ? `
+                <div class="controls-row">
+                  <button id="sentCheckBtn" type="button" class="btn btn-primary">Check Sentence</button>
+                  <button id="sentShowBtn" type="button" class="btn btn-sm muted">Show Answer</button>
+                </div>
+              ` : `
+                <div class="feedback-banner ${state.sentResult === "ok" ? "ok" : "bad"}">
+                  <div style="width:100%;">
+                    <div style="font-size:12px;font-weight:700;color:${state.sentResult === "ok" ? "var(--success)" : "var(--error)"};">${state.sentResult === "ok" ? "Perfect English sentence!" : "Model sentence:"}</div>
+                    <div style="font-weight:600;margin:4px 0 8px;">${state.sentExpected}</div>
+                    <div class="controls-row">
+                      <button id="sentHearBtn" type="button" class="btn btn-sm">🔊 Listen</button>
+                      <button id="sentNextBtn" type="button" class="btn btn-primary btn-sm">${state.sentIdx + 1 >= state.sentDeck.length ? "Finish →" : "Next →"}</button>
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        ` : `
+          <div class="grid-2" style="align-items:start;">
+            <div class="stack">
+              <div class="my-plate-outer"><div class="my-plate-inner">${state.mySelectedFoods.length === 0 ? `<span class="muted" style="font-size:12px;">Empty plate</span>` : state.mySelectedFoods.map((fid) => { const item = MY_BREAKFAST_OPTIONS.find((x) => x.id === fid); return `<span title="${item.label}" style="font-size:26px;">${item.emoji}</span>`; }).join("")}</div></div>
+              <div class="info-box stack" style="gap:8px;">
+                <div class="header-row">
+                  <div class="controls-row">
+                    <button id="tenseAteBtn" type="button" class="btn btn-sm ${state.myTense === "ate" ? "btn-primary" : ""}">I ate...</button>
+                    <button id="tenseWantBtn" type="button" class="btn btn-sm ${state.myTense === "want" ? "btn-primary" : ""}">I want...</button>
+                  </div>
+                  <button id="speakMyBtn" type="button" class="btn btn-primary btn-sm">🔊 Read Aloud</button>
+                </div>
+                <p style="margin:0;font-weight:600;">${mySentence}</p>
+              </div>
+            </div>
+            <div class="stack">
+              <p class="muted" style="margin:0;">Tap up to 5 foods to put on <strong>Your Breakfast Today</strong> plate, then read your sentence out loud!</p>
+              <div class="chips-wrap">${MY_BREAKFAST_OPTIONS.map((item) => `<button type="button" data-myfood="${item.id}" class="food-chip ${state.mySelectedFoods.includes(item.id) ? "selected-my" : ""}"><span>${item.emoji}</span><span>${item.label}</span></button>`).join("")}</div>
+              ${state.mySelectedFoods.length ? `<div><button id="clearMyBtn" type="button" class="btn btn-sm muted">Clear Plate</button></div>` : ""}
+            </div>
+          </div>
+        `}
+      `;
+
+      document.getElementById("subBuilderBtn").addEventListener("click", () => { state.sentenceSubMode = "builder"; renderSentenceMode(); });
+      document.getElementById("subMyBreakfastBtn").addEventListener("click", () => { state.sentenceSubMode = "mybreakfast"; renderSentenceMode(); });
+      if (!isMy) {
+        const undo = document.getElementById("sentUndoBtn"); if (undo) undo.addEventListener("click", () => { state.sentPicked.pop(); renderSentenceMode(); });
+        stage.querySelectorAll("[data-schunk]").forEach((b) => b.addEventListener("click", () => { state.sentPicked.push(Number(b.dataset.schunk)); renderSentenceMode(); }));
+        const chk = document.getElementById("sentCheckBtn");
+        if (chk) chk.addEventListener("click", () => {
+          if (!state.sentPicked.length) return;
+          const built = state.sentPicked.map((i) => state.sentPool[i]).join(" ");
+          if (built === state.sentExpected) { state.sentScore++; state.sentResult = "ok"; markMastered(target.id, true); playTone("good"); }
+          else { state.sentResult = "bad"; playTone("try"); }
+          speakText(state.sentExpected); renderSentenceMode();
+        });
+        const shw = document.getElementById("sentShowBtn"); if (shw) shw.addEventListener("click", () => { state.sentResult = "bad"; playTone("try"); speakText(state.sentExpected); renderSentenceMode(); });
+        const hear = document.getElementById("sentHearBtn"); if (hear) hear.addEventListener("click", () => speakText(state.sentExpected));
+        const nxt = document.getElementById("sentNextBtn"); if (nxt) nxt.addEventListener("click", () => { state.sentIdx++; setupSentenceCard(); renderSentenceMode(); });
+      } else {
+        document.getElementById("tenseAteBtn").addEventListener("click", () => { state.myTense = "ate"; renderSentenceMode(); });
+        document.getElementById("tenseWantBtn").addEventListener("click", () => { state.myTense = "want"; renderSentenceMode(); });
+        document.getElementById("speakMyBtn").addEventListener("click", () => { if (state.mySelectedFoods.length) speakText(mySentence); });
+        const clr = document.getElementById("clearMyBtn"); if (clr) clr.addEventListener("click", () => { state.mySelectedFoods = []; renderSentenceMode(); });
+        stage.querySelectorAll("[data-myfood]").forEach((b) => b.addEventListener("click", () => {
+          const fid = b.dataset.myfood, item = MY_BREAKFAST_OPTIONS.find((x) => x.id === fid);
+          if (state.mySelectedFoods.includes(fid)) state.mySelectedFoods = state.mySelectedFoods.filter((x) => x !== fid);
+          else if (state.mySelectedFoods.length < 5) { state.mySelectedFoods.push(fid); if (item) speakText(item.label); }
+          renderSentenceMode();
+        }));
+      }
+    }
+
+    function renderCurrentMode() {
+      renderTabs();
+      if (state.mode === "menu") renderMenuMode();
+      else if (state.mode === "plate") renderPlateMode();
+      else if (state.mode === "quiz") renderQuizMode();
+      else if (state.mode === "sentence") renderSentenceMode();
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => btn.addEventListener("click", () => { state.mode = btn.dataset.mode; renderCurrentMode(); }));
+    document.getElementById("voiceAccent").addEventListener("change", (e) => { state.accent = e.target.value; });
+    document.getElementById("sfxToggle").addEventListener("click", (e) => { state.sfxEnabled = !state.sfxEnabled; e.target.textContent = `Sound: ${state.sfxEnabled ? "On" : "Off"}`; });
+    document.getElementById("resetProgressBtn").addEventListener("click", () => { state.mastered.clear(); saveMastered(); renderMasteryBar(); renderCurrentMode(); });
+    window.addEventListener("keydown", (e) => {
+      if (state.mode === "quiz" && state.quizAnswered === null && ["1", "2", "3", "4"].includes(e.key)) {
+        const opt = state.quizOptions[Number(e.key) - 1];
+        if (opt) { const btn = document.querySelector(`[data-qopt="${opt.id}"]`); if (btn) btn.click(); }
+      }
+    });
+
+    renderMasteryBar();
+    renderCurrentMode();
+  </script>
+</body>
+</html>
