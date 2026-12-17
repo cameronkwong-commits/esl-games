@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flags of the World — ESL Interactive Game</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --content: #1e293b;
+        --card: #162032;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #263348;
+        --secondary-foreground: #f1f5f9;
+        --success: #22c55e;
+        --error: #f87171;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    h2 { margin: 0; font-size: 24px; font-weight: 700; }
+    h3 { margin: 0; font-size: 20px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      cursor: pointer;
+    }
+    select.clean-select {
+      background: transparent;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .btn-success-outline {
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Mastery strip */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+    .mini-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (min-width: 640px) {
+      .mini-strip { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    }
+    .mini-flag-btn {
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      text-align: center;
+      opacity: 0.85;
+    }
+    .mini-flag-btn.done {
+      border-color: var(--success);
+      background: var(--content);
+      opacity: 1;
+    }
+    .mini-flag-btn:hover { opacity: 1; }
+    .mini-flag-label {
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+      color: var(--muted-foreground);
+      font-weight: 600;
+    }
+    .mini-flag-btn.done .mini-flag-label { color: var(--success); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .mode-tab {
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    /* Layout helpers */
+    .flag-frame { aspect-ratio: 3 / 2; width: 100%; }
+    .flag-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .info-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .muted { color: var(--muted-foreground); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Quiz options */
+    .options-grid-names {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .options-grid-names { grid-template-columns: 1fr 1fr; }
+    }
+    .options-grid-flags {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .options-grid-flags { grid-template-columns: repeat(4, 1fr); }
+    }
+    .option-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .option-card:hover:not(:disabled) { border-color: var(--primary); }
+    .option-card.correct { border-color: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .option-card.wrong { border-color: var(--error); opacity: 0.75; }
+    .option-card.dim { opacity: 0.5; }
+    .option-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Match game */
+    .match-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+    .match-item {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 600;
+      min-height: 64px;
+      flex: 1;
+    }
+    .match-item.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .match-item.matched { border-color: var(--success); opacity: 0.5; color: var(--success); cursor: default; }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .memory-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .memory-card {
+      min-height: 94px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+    }
+    .memory-card.flipped { background: var(--content); border-color: var(--primary); }
+    .memory-card.matched { background: var(--content); border-color: var(--success); opacity: 0.75; cursor: default; }
+
+    /* Spelling */
+    .text-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 16px;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+    .tiles-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tile-btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tile-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .tile-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .feedback-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .feedback-banner.ok { border-color: var(--success); }
+    .feedback-banner.bad { border-color: var(--error); }
+    .center-block { text-align: center; padding: 16px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-row">
+        <div>
+          <div class="title-group">
+            <h1>Flags of the World</h1>
+            <span class="badge">Exercise 1.1 · ESL</span>
+          </div>
+          <p class="subtitle">Learn, match, and spell the 12 English country names from your worksheet.</p>
+        </div>
+        <div class="controls-row">
+          <label class="pill-control">
+            <span class="muted">Voice:</span>
+            <select id="voiceAccent" class="clean-select">
+              <option value="en-GB">UK (en-GB)</option>
+              <option value="en-US">US (en-US)</option>
+              <option value="en">Auto</option>
+            </select>
+          </label>
+          <button id="sfxToggle" type="button" class="btn btn-sm">Sound: On</button>
+          <button id="resetProgressBtn" type="button" class="btn btn-sm muted">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="header-row" style="margin-bottom: 8px;">
+        <div class="controls-row">
+          <strong>Country Mastery</strong>
+          <span id="masteryCountText" class="badge mono">0 / 12 mastered</span>
+        </div>
+        <span class="muted" style="font-size: 12px;">Tip: Tap any mini flag below to hear its English name</span>
+      </div>
+      <div class="progress-track">
+        <div id="masteryBarFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div id="miniFlagStrip" class="mini-strip"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Game Modes">
+      <button data-mode="learn" class="mode-tab">1. Flashcards</button>
+      <button data-mode="quiz" class="mode-tab">2. Flag Quiz</button>
+      <button data-mode="match" class="mode-tab">3. Match Game</button>
+      <button data-mode="spell" class="mode-tab">4. Spell It!</button>
+    </nav>
+
+    <main id="gameStage" class="card"></main>
+  </div>
+
+  <script>
+    const COUNTRIES = [
+      {
+        id: "kenya", wsNum: 1, wsLetter: "H", name: "Kenya", aliases: ["kenya"],
+        syllables: "Ken·ya", phonetic: "/ˈken.jə/",
+        flagClue: "Black, red, and green stripes with a Maasai shield and crossed spears.",
+        foodHint: "Africa · Traditional foods include ugali, sukuma wiki, and chapati."
+      },
+      {
+        id: "germany", wsNum: 2, wsLetter: "I", name: "Germany", aliases: ["germany"],
+        syllables: "Ger·ma·ny", phonetic: "/ˈdʒɜː.mə.ni/",
+        flagClue: "Three horizontal stripes: black on top, red in the middle, yellow on the bottom.",
+        foodHint: "Europe · Famous for bread rolls, sausages, and pretzels."
+      },
+      {
+        id: "australia", wsNum: 3, wsLetter: "J", name: "Australia", aliases: ["australia"],
+        syllables: "Aus·tra·li·a", phonetic: "/ɒsˈtreɪ.li.ə/",
+        flagClue: "Dark blue flag with the Union Jack in the corner and white stars (Southern Cross).",
+        foodHint: "Oceania · Vegemite on toast is a classic breakfast."
+      },
+      {
+        id: "china", wsNum: 4, wsLetter: "A", name: "China", aliases: ["china"],
+        syllables: "Chi·na", phonetic: "/ˈtʃaɪ.nə/",
+        flagClue: "Bright red flag with one big yellow star and four smaller yellow stars.",
+        foodHint: "Asia · Congee, steamed buns (baozi), and noodles."
+      },
+      {
+        id: "italy", wsNum: 5, wsLetter: "G", name: "Italy", aliases: ["italy"],
+        syllables: "It·a·ly", phonetic: "/ˈɪt.əl.i/",
+        flagClue: "Three vertical stripes: green, white, and red (no emblem in the middle).",
+        foodHint: "Europe · Famous for pasta, pizza, and sweet pastries."
+      },
+      {
+        id: "uk", wsNum: 6, wsLetter: "L", name: "The United Kingdom",
+        aliases: ["the united kingdom", "united kingdom", "uk", "the uk", "britain", "great britain"],
+        syllables: "The U·ni·ted King·dom", phonetic: "/ðə juːˌnaɪ.tɪd ˈkɪŋ.dəm/",
+        flagClue: "Red, white, and blue crosses layered together (the Union Jack).",
+        foodHint: "Europe · Full English breakfast with eggs, sausages, beans, and toast."
+      },
+      {
+        id: "vietnam", wsNum: 7, wsLetter: "F", name: "Vietnam", aliases: ["vietnam", "viet nam"],
+        syllables: "Vi·et·nam", phonetic: "/ˌvi.etˈnæm/",
+        flagClue: "Red background with one large 5-pointed yellow star right in the center.",
+        foodHint: "Asia · Phở noodle soup with fresh herbs and bánh mì."
+      },
+      {
+        id: "usa", wsNum: 8, wsLetter: "D", name: "The United States of America",
+        aliases: ["the united states of america", "united states of america", "united states", "the united states", "usa", "the usa", "america"],
+        syllables: "The U·ni·ted States of A·mer·i·ca", phonetic: "/ðə juːˌnaɪ.tɪd ˌsteɪts əv əˈmer.ɪ.kə/",
+        flagClue: "Red and white stripes with a blue rectangle of 50 white stars.",
+        foodHint: "North America · Pancakes, bacon, and scrambled eggs."
+      },
+      {
+        id: "mexico", wsNum: 9, wsLetter: "K", name: "Mexico", aliases: ["mexico"],
+        syllables: "Mex·i·co", phonetic: "/ˈmek.sɪ.kəʊ/",
+        flagClue: "Green, white, and red vertical stripes with an eagle coat of arms in the center.",
+        foodHint: "North America · Tacos, tortillas, salsa, and chilaquiles."
+      },
+      {
+        id: "brazil", wsNum: 10, wsLetter: "B", name: "Brazil", aliases: ["brazil"],
+        syllables: "Bra·zil", phonetic: "/brəˈzɪl/",
+        flagClue: "Green background, large yellow diamond, and a blue starry globe in the middle.",
+        foodHint: "South America · Fresh tropical fruit like papaya, coffee, and bread."
+      },
+      {
+        id: "japan", wsNum: 11, wsLetter: "C", name: "Japan", aliases: ["japan"],
+        syllables: "Ja·pan", phonetic: "/dʒəˈpæn/",
+        flagClue: "Clean white background with a single red circle (the rising sun) in the center.",
+        foodHint: "Asia · Steamed rice, miso soup, grilled fish, and natto."
+      },
+      {
+        id: "india", wsNum: 12, wsLetter: "E", name: "India", aliases: ["india"],
+        syllables: "In·di·a", phonetic: "/ˈɪn.di.ə/",
+        flagClue: "Orange, white, and green horizontal stripes with a navy blue 24-spoke wheel.",
+        foodHint: "Asia · Roti, masala dosa, idli, and spiced chai."
+      }
+    ];
+
+    function starPoints(cx, cy, outerR, innerR, points = 5, rotDeg = -90) {
+      const pts = [];
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = ((rotDeg + i * (180 / points)) * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function renderFlagSVG(id) {
+      let inner = "";
+      switch (id) {
+        case "china": {
+          const smallStars = [[96, 24, 15], [116, 44, 40], [116, 72, 0], [96, 92, -25]];
+          inner = `<rect width="300" height="200" fill="#DE2910"/><polygon points="${starPoints(50, 50, 26, 10, 5, -90)}" fill="#FFDE00"/>${smallStars.map(([x, y, rot]) => `<polygon points="${starPoints(x, y, 9, 3.6, 5, rot)}" fill="#FFDE00"/>`).join("")}`;
+          break;
+        }
+        case "brazil": {
+          const stars = [[135,92,2.2],[142,114,2],[154,108,2.4],[164,118,2],[150,125,1.8],[172,98,2],[130,108,1.8],[160,88,1.8]];
+          inner = `<rect width="300" height="200" fill="#009C3B"/><polygon points="150,22 278,100 150,178 22,100" fill="#FFDF00"/><circle cx="150" cy="100" r="44" fill="#002776"/><clipPath id="brGlobe"><circle cx="150" cy="100" r="44"/></clipPath><g clip-path="url(#brGlobe)"><path d="M 100 84 Q 150 74 202 106 L 198 116 Q 150 86 98 94 Z" fill="#FFFFFF"/></g>${stars.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF"/>`).join("")}`;
+          break;
+        }
+        case "japan":
+          inner = `<rect width="300" height="200" fill="#FFFFFF"/><circle cx="150" cy="100" r="54" fill="#BC002D"/>`;
+          break;
+        case "usa": {
+          const stripeH = 200 / 13;
+          let stripes = "";
+          for (let i = 0; i < 13; i++) stripes += `<rect y="${(i * stripeH).toFixed(2)}" width="300" height="${(stripeH + 0.4).toFixed(2)}" fill="${i % 2 === 0 ? "#B22234" : "#FFFFFF"}"/>`;
+          const cantonH = stripeH * 7;
+          let stars = "";
+          for (let row = 0; row < 9; row++) {
+            const cols = row % 2 === 0 ? 6 : 5;
+            const y = (row + 1) * (cantonH / 10);
+            for (let col = 0; col < cols; col++) {
+              const x = (row % 2 === 0 ? 11 : 21.5) + col * 21;
+              stars += `<polygon points="${starPoints(x, y, 4.2, 1.7, 5, -90)}" fill="#FFFFFF"/>`;
+            }
+          }
+          inner = `${stripes}<rect width="128" height="${cantonH.toFixed(2)}" fill="#3C3B6E"/>${stars}`;
+          break;
+        }
+        case "india": {
+          let spokes = "";
+          for (let i = 0; i < 24; i++) {
+            const a = (i * 15 * Math.PI) / 180;
+            spokes += `<line x1="150" y1="100" x2="${(150 + 23 * Math.cos(a)).toFixed(1)}" y2="${(100 + 23 * Math.sin(a)).toFixed(1)}" stroke="#000080" stroke-width="1.3"/>`;
+          }
+          inner = `<rect width="300" height="67" y="0" fill="#FF9933"/><rect width="300" height="67" y="66.6" fill="#FFFFFF"/><rect width="300" height="67" y="133.3" fill="#138808"/><circle cx="150" cy="100" r="24" fill="none" stroke="#000080" stroke-width="2.8"/><circle cx="150" cy="100" r="4" fill="#000080"/>${spokes}`;
+          break;
+        }
+        case "vietnam":
+          inner = `<rect width="300" height="200" fill="#DA251D"/><polygon points="${starPoints(150, 100, 52, 20, 5, -90)}" fill="#FFFF00"/>`;
+          break;
+        case "italy":
+          inner = `<rect width="100" height="200" x="0" fill="#009246"/><rect width="100" height="200" x="100" fill="#FFFFFF"/><rect width="100" height="200" x="200" fill="#CE2B37"/>`;
+          break;
+        case "kenya":
+          inner = `<rect width="300" height="58" y="0" fill="#000000"/><rect width="300" height="12" y="58" fill="#FFFFFF"/><rect width="300" height="60" y="70" fill="#BB0000"/><rect width="300" height="12" y="130" fill="#FFFFFF"/><rect width="300" height="58" y="142" fill="#006600"/><line x1="115" y1="158" x2="185" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/><line x1="185" y1="158" x2="115" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/><polygon points="187,38 179,45 186,50" fill="#FFFFFF"/><polygon points="113,38 121,45 114,50" fill="#FFFFFF"/><path d="M 150 48 C 174 68 174 132 150 152 C 126 132 126 68 150 48 Z" fill="#BB0000" stroke="#FFFFFF" stroke-width="2"/><path d="M 134 72 C 126 90 126 110 134 128 C 138 112 138 88 134 72 Z" fill="#000000"/><path d="M 166 72 C 174 90 174 110 166 128 C 162 112 162 88 166 72 Z" fill="#000000"/><ellipse cx="150" cy="100" rx="4.5" ry="7" fill="#FFFFFF"/><line x1="150" y1="53" x2="150" y2="91" stroke="#FFFFFF" stroke-width="2.5"/><line x1="150" y1="109" x2="150" y2="147" stroke="#FFFFFF" stroke-width="2.5"/>`;
+          break;
+        case "germany":
+          inner = `<rect width="300" height="67" y="0" fill="#000000"/><rect width="300" height="67" y="66.6" fill="#DD0000"/><rect width="300" height="67" y="133.3" fill="#FFCE00"/>`;
+          break;
+        case "australia": {
+          const clipId = "au_" + Math.random().toString(36).slice(2, 7);
+          inner = `<rect width="300" height="200" fill="#00008B"/><clipPath id="${clipId}"><rect width="150" height="100"/></clipPath><g clip-path="url(#${clipId})"><rect width="150" height="100" fill="#012169"/><path d="M0,0 L150,100 M150,0 L0,100" stroke="#FFFFFF" stroke-width="20"/><path d="M0,0 L150,100 M150,0 L0,100" stroke="#C8102E" stroke-width="9"/><path d="M75,0 V100 M0,50 H150" stroke="#FFFFFF" stroke-width="30"/><path d="M75,0 V100 M0,50 H150" stroke="#C8102E" stroke-width="18"/></g><polygon points="${starPoints(75, 148, 22, 9.5, 7, -90)}" fill="#FFFFFF"/><polygon points="${starPoints(225, 36, 11, 4.8, 7, -90)}" fill="#FFFFFF"/><polygon points="${starPoints(194, 88, 11, 4.8, 7, -90)}" fill="#FFFFFF"/><polygon points="${starPoints(254, 78, 11, 4.8, 7, -90)}" fill="#FFFFFF"/><polygon points="${starPoints(225, 158, 11, 4.8, 7, -90)}" fill="#FFFFFF"/><polygon points="${starPoints(242, 114, 6.5, 2.8, 5, -90)}" fill="#FFFFFF"/>`;
+          break;
+        }
+        case "mexico":
+          inner = `<rect width="100" height="200" x="0" fill="#006847"/><rect width="100" height="200" x="100" fill="#FFFFFF"/><rect width="100" height="200" x="200" fill="#CE1126"/><path d="M 122 108 A 28 24 0 0 0 178 108" fill="none" stroke="#1E7F43" stroke-width="5" stroke-linecap="round"/><ellipse cx="150" cy="115" rx="14" ry="5" fill="#4FA8D5"/><path d="M 142 110 Q 150 96 158 110 Z" fill="#2A8C4A"/><path d="M 134 86 Q 145 72 156 82 L 166 76 Q 163 96 151 103 L 143 103 Q 137 96 134 86 Z" fill="#7B4B2A"/><circle cx="156" cy="79" r="5" fill="#7B4B2A"/><polygon points="160,78 166,80 160,82" fill="#D4A017"/><path d="M 158 84 Q 168 92 161 101" fill="none" stroke="#2F7D32" stroke-width="2.5" stroke-linecap="round"/>`;
+          break;
+        case "uk": {
+          const clipId = "uk_" + Math.random().toString(36).slice(2, 7);
+          inner = `<clipPath id="${clipId}"><rect width="300" height="200"/></clipPath><g clip-path="url(#${clipId})"><rect width="300" height="200" fill="#012169"/><path d="M0,0 L300,200 M300,0 L0,200" stroke="#FFFFFF" stroke-width="40"/><path d="M0,0 L300,200 M300,0 L0,200" stroke="#C8102E" stroke-width="16"/><path d="M150,0 V200 M0,100 H300" stroke="#FFFFFF" stroke-width="58"/><path d="M150,0 V200 M0,100 H300" stroke="#C8102E" stroke-width="34"/></g>`;
+          break;
+        }
+      }
+      return `<svg viewBox="0 0 300 200" class="flag-svg" aria-hidden="true">${inner}</svg>`;
+    }
+
+    const STORAGE_KEY = "esl_flags_mastered_v1";
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return new Set(parsed);
+        }
+      } catch (e) {}
+      return new Set();
+    }
+    function saveMastered() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.mastered])); } catch (e) {}
+    }
+
+    const state = {
+      mode: "learn", sfxEnabled: true, accent: "en-GB", mastered: loadMastered(),
+      learnIndex: 0, learnHideName: false, learnFilter: "all", learnShowWorksheetRef: false,
+      quizDirection: "flagToName", quizCountMode: "all", quizDeck: [], quizIdx: 0,
+      quizScore: 0, quizStreak: 0, quizBestStreak: 0, quizMissed: [], quizAnswered: null, quizOptions: [],
+      matchStyle: "quick", matchRound: 1, matchPairs: [], matchSelectedFlag: null,
+      matchSelectedName: null, matchMatchedIds: new Set(), matchMoves: 0, matchFlipped: [], matchLocked: false,
+      spellInputStyle: "tiles", spellDeck: [], spellIdx: 0, spellScore: 0,
+      spellBuilt: "", spellTilePool: [], spellUsedTiles: [], spellResult: null, spellHintLevel: 0
+    };
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination); o.type = "sine";
+            const t = now + idx * 0.08;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.1, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            o.start(t); o.stop(t + 0.3);
+          });
+          return;
+        }
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "good") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function speakCountry(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = state.accent === "en" ? "en-GB" : state.accent;
+        utter.rate = 0.88;
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length) {
+          const match = voices.find((v) => v.lang.startsWith(utter.lang)) || voices.find((v) => v.lang.startsWith("en"));
+          if (match) utter.voice = match;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getCountry(id) { return COUNTRIES.find((c) => c.id === id); }
+    function markMastered(id, isMastered) {
+      if (isMastered) state.mastered.add(id); else state.mastered.delete(id);
+      saveMastered(); renderMasteryBar();
+    }
+
+    function renderMasteryBar() {
+      const count = state.mastered.size;
+      document.getElementById("masteryCountText").textContent = `${count} / ${COUNTRIES.length} mastered`;
+      document.getElementById("masteryBarFill").style.width = `${Math.round((count / COUNTRIES.length) * 100)}%`;
+      const strip = document.getElementById("miniFlagStrip");
+      strip.innerHTML = COUNTRIES.map((c) => {
+        const done = state.mastered.has(c.id);
+        return `
+          <button type="button" data-speak="${c.id}" title="${c.name} — Click to hear" class="mini-flag-btn ${done ? "done" : ""}">
+            <div class="flag-frame">${renderFlagSVG(c.id)}</div>
+            <span class="mini-flag-label">${done ? "✓" : c.wsLetter}</span>
+          </button>
+        `;
+      }).join("");
+      strip.querySelectorAll("[data-speak]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = getCountry(btn.dataset.speak);
+          if (c) speakCountry(c.name);
+        });
+      });
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".mode-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+    }
+
+    function getLearnList() {
+      if (state.learnFilter === "unmastered") {
+        const list = COUNTRIES.filter((c) => !state.mastered.has(c.id));
+        return list.length ? list : COUNTRIES;
+      }
+      return COUNTRIES;
+    }
+
+    function renderLearnMode() {
+      const list = getLearnList();
+      if (state.learnIndex >= list.length) state.learnIndex = 0;
+      const c = list[state.learnIndex];
+      const isMastered = state.mastered.has(c.id);
+      const stage = document.getElementById("gameStage");
+
+      stage.innerHTML = `
+        <div class="toolbar">
+          <div class="controls-row">
+            <select id="learnFilterSelect" class="pill-control">
+              <option value="all" ${state.learnFilter === "all" ? "selected" : ""}>All 12 Countries</option>
+              <option value="unmastered" ${state.learnFilter === "unmastered" ? "selected" : ""}>Needs Practice (${COUNTRIES.length - state.mastered.size})</option>
+            </select>
+            <label class="pill-control">
+              <input id="hideNameToggle" type="checkbox" ${state.learnHideName ? "checked" : ""} />
+              <span>Hide Name (Test Yourself)</span>
+            </label>
+            <label class="pill-control">
+              <input id="wsRefToggle" type="checkbox" ${state.learnShowWorksheetRef ? "checked" : ""} />
+              <span>Worksheet Key</span>
+            </label>
+          </div>
+          <span class="mono muted" style="font-size:12px;">Card ${state.learnIndex + 1} of ${list.length}</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="flag-frame" style="max-width:340px;margin:0 auto;">${renderFlagSVG(c.id)}</div>
+            ${state.learnShowWorksheetRef ? `<p class="muted" style="text-align:center;font-size:12px;margin-top:8px;">Worksheet Flag <strong>${c.wsLetter}</strong> · Answer #<strong>${c.wsNum}</strong></p>` : ""}
+          </div>
+          <div class="stack">
+            <div class="info-box">
+              ${state.learnHideName ? `
+                <p class="muted" style="margin:0 0 10px;">Say the country name in English out loud, then tap Reveal:</p>
+                <button id="revealNameBtn" type="button" class="btn btn-primary">Reveal Country Name</button>
+              ` : `
+                <div class="header-row">
+                  <div>
+                    <h2>${c.name}</h2>
+                    <p class="muted" style="margin:4px 0 0;">${c.syllables} · <span class="mono" style="font-size:12px;">${c.phonetic}</span></p>
+                  </div>
+                  <button id="speakBtn" type="button" class="btn btn-primary btn-sm">🔊 Listen</button>
+                </div>
+              `}
+            </div>
+            <div class="info-box"><strong>Flag Memory Clue:</strong> <span class="muted">${c.flagClue}</span></div>
+            <div class="info-box"><strong>Food & Region:</strong> <span class="muted">${c.foodHint}</span></div>
+            <div class="header-row">
+              <button id="toggleMasteredBtn" type="button" class="btn ${isMastered ? "btn-success-outline" : ""}">
+                ${isMastered ? "✓ Mastered (Click to Unmark)" : "Mark as Mastered"}
+              </button>
+              <div class="controls-row">
+                <button id="prevCardBtn" type="button" class="btn">← Prev</button>
+                <button id="nextCardBtn" type="button" class="btn btn-primary">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("learnFilterSelect").addEventListener("change", (e) => { state.learnFilter = e.target.value; state.learnIndex = 0; renderLearnMode(); });
+      document.getElementById("hideNameToggle").addEventListener("change", (e) => { state.learnHideName = e.target.checked; renderLearnMode(); });
+      document.getElementById("wsRefToggle").addEventListener("change", (e) => { state.learnShowWorksheetRef = e.target.checked; renderLearnMode(); });
+      const revealBtn = document.getElementById("revealNameBtn");
+      if (revealBtn) revealBtn.addEventListener("click", () => { state.learnHideName = false; speakCountry(c.name); renderLearnMode(); });
+      const speakBtn = document.getElementById("speakBtn");
+      if (speakBtn) speakBtn.addEventListener("click", () => speakCountry(c.name));
+      document.getElementById("toggleMasteredBtn").addEventListener("click", () => { markMastered(c.id, !isMastered); playTone(!isMastered ? "good" : "try"); renderLearnMode(); });
+      document.getElementById("prevCardBtn").addEventListener("click", () => { state.learnIndex = (state.learnIndex - 1 + list.length) % list.length; renderLearnMode(); });
+      document.getElementById("nextCardBtn").addEventListener("click", () => { state.learnIndex = (state.learnIndex + 1) % list.length; renderLearnMode(); });
+    }
+
+    function startQuiz(customDeck = null) {
+      let pool = customDeck ? [...customDeck] : [...COUNTRIES];
+      if (!customDeck) {
+        if (state.quizCountMode === "unmastered") {
+          const need = COUNTRIES.filter((c) => !state.mastered.has(c.id));
+          pool = need.length ? need : [...COUNTRIES];
+        }
+        pool = shuffle(pool);
+        if (state.quizCountMode === "six") pool = pool.slice(0, 6);
+      } else {
+        pool = shuffle(pool);
+      }
+      state.quizDeck = pool; state.quizIdx = 0; state.quizScore = 0;
+      state.quizStreak = 0; state.quizBestStreak = 0; state.quizMissed = [];
+      prepareQuizQuestion(); renderQuizMode();
+    }
+
+    function prepareQuizQuestion() {
+      state.quizAnswered = null;
+      if (state.quizIdx >= state.quizDeck.length) return;
+      const target = state.quizDeck[state.quizIdx];
+      const distractors = shuffle(COUNTRIES.filter((c) => c.id !== target.id)).slice(0, 3);
+      state.quizOptions = shuffle([target, ...distractors]);
+    }
+
+    function renderQuizMode() {
+      const stage = document.getElementById("gameStage");
+      if (!state.quizDeck.length) { startQuiz(); return; }
+
+      if (state.quizIdx >= state.quizDeck.length) {
+        const total = state.quizDeck.length, pct = Math.round((state.quizScore / total) * 100);
+        playTone("win");
+        stage.innerHTML = `
+          <div class="center-block stack">
+            <div style="font-size:36px;">${pct >= 80 ? "🏆" : "🌟"}</div>
+            <h2>${pct >= 80 ? "Awesome Job!" : "Good Effort!"}</h2>
+            <p class="muted" style="margin:0;">You scored <strong>${state.quizScore} / ${total}</strong> (${pct}%) · Best streak: ${state.quizBestStreak}</p>
+            ${state.quizMissed.length ? `
+              <div class="info-box" style="text-align:left;max-width:520px;margin:8px auto;">
+                <div style="font-size:12px;font-weight:700;margin-bottom:8px;" class="muted">COUNTRIES TO REVIEW TOGETHER:</div>
+                <div class="options-grid-names">
+                  ${state.quizMissed.map((m) => `
+                    <button type="button" data-review-speak="${m.id}" class="option-card" style="padding:8px;">
+                      <div class="flag-frame" style="width:48px;flex-shrink:0;">${renderFlagSVG(m.id)}</div>
+                      <div><div style="font-size:13px;">${m.name}</div><div class="muted" style="font-size:12px;font-weight:400;">🔊 Tap to hear</div></div>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            ` : `<p style="color:var(--success);font-weight:600;">Perfect score! All flags matched correctly.</p>`}
+            <div class="controls-row" style="justify-content:center;">
+              ${state.quizMissed.length ? `<button id="retryMissedBtn" type="button" class="btn btn-primary">Practice ${state.quizMissed.length} Missed Flag${state.quizMissed.length > 1 ? "s" : ""}</button>` : ""}
+              <button id="newQuizBtn" type="button" class="btn">Play Again</button>
+            </div>
+          </div>
+        `;
+        stage.querySelectorAll("[data-review-speak]").forEach((b) => b.addEventListener("click", () => { const c = getCountry(b.dataset.reviewSpeak); if (c) speakCountry(c.name); }));
+        const retryBtn = document.getElementById("retryMissedBtn");
+        if (retryBtn) retryBtn.addEventListener("click", () => startQuiz(state.quizMissed));
+        document.getElementById("newQuizBtn").addEventListener("click", () => startQuiz());
+        return;
+      }
+
+      const target = state.quizDeck[state.quizIdx];
+      const isFlagToName = state.quizDirection === "flagToName";
+
+      stage.innerHTML = `
+        <div class="stack">
+          <div class="toolbar">
+            <div class="controls-row">
+              <select id="quizDirSelect" class="pill-control">
+                <option value="flagToName" ${isFlagToName ? "selected" : ""}>Flag → Country Name</option>
+                <option value="nameToFlag" ${!isFlagToName ? "selected" : ""}>Country Name → Flag</option>
+              </select>
+              <select id="quizCountSelect" class="pill-control">
+                <option value="all" ${state.quizCountMode === "all" ? "selected" : ""}>All 12 Questions</option>
+                <option value="six" ${state.quizCountMode === "six" ? "selected" : ""}>Quick 6 Questions</option>
+                <option value="unmastered" ${state.quizCountMode === "unmastered" ? "selected" : ""}>Needs Practice Only</option>
+              </select>
+            </div>
+            <div class="controls-row mono" style="font-size:12px;">
+              <span>Q ${state.quizIdx + 1}/${state.quizDeck.length}</span>
+              <span style="color:var(--success);font-weight:700;">Score: ${state.quizScore}</span>
+              ${state.quizStreak > 1 ? `<span class="badge">🔥 ${state.quizStreak}</span>` : ""}
+            </div>
+          </div>
+
+          <div class="center-block" style="padding:4px 0;">
+            ${isFlagToName ? `
+              <p class="muted" style="margin:0 0 10px;">Which country does this flag belong to?</p>
+              <div class="flag-frame" style="max-width:260px;margin:0 auto;">${renderFlagSVG(target.id)}</div>
+            ` : `
+              <p class="muted" style="margin:0 0 10px;">Tap the flag for:</p>
+              <div class="info-box" style="display:inline-flex;align-items:center;gap:10px;">
+                <strong style="font-size:20px;">${target.name}</strong>
+                <button id="quizSpeakTarget" type="button" class="btn btn-primary btn-sm">🔊 Hear</button>
+              </div>
+            `}
+          </div>
+
+          <div class="${isFlagToName ? "options-grid-names" : "options-grid-flags"}">
+            ${state.quizOptions.map((opt, idx) => {
+              let cls = "";
+              if (state.quizAnswered !== null) {
+                if (opt.id === target.id) cls = "correct";
+                else if (opt.id === state.quizAnswered) cls = "wrong";
+                else cls = "dim";
+              }
+              return `
+                <button type="button" data-opt="${opt.id}" ${state.quizAnswered !== null ? "disabled" : ""} class="option-card ${cls}" style="${isFlagToName ? "" : "flex-direction:column;"}">
+                  ${isFlagToName ? `
+                    <span class="option-num mono">${idx + 1}</span>
+                    <span>${opt.name}</span>
+                  ` : `
+                    <div class="flag-frame">${renderFlagSVG(opt.id)}</div>
+                    <span class="muted mono" style="font-size:12px;">Option ${idx + 1}</span>
+                  `}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${state.quizAnswered !== null ? `
+            <div class="feedback-banner ${state.quizAnswered === target.id ? "ok" : "bad"}">
+              <div>
+                ${state.quizAnswered === target.id
+                  ? `<strong style="color:var(--success);">Correct!</strong> ${target.name} (${target.syllables}).`
+                  : `<strong style="color:var(--error);">Not quite —</strong> that is <strong>${target.name}</strong>. <span class="muted">${target.flagClue}</span>`}
+              </div>
+              <div class="controls-row">
+                <button id="quizSpeakFeedback" type="button" class="btn btn-sm">🔊 Say Name</button>
+                <button id="quizNextBtn" type="button" class="btn btn-primary btn-sm">${state.quizIdx + 1 >= state.quizDeck.length ? "See Results →" : "Next Flag →"}</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("quizDirSelect").addEventListener("change", (e) => { state.quizDirection = e.target.value; startQuiz(); });
+      document.getElementById("quizCountSelect").addEventListener("change", (e) => { state.quizCountMode = e.target.value; startQuiz(); });
+      const st = document.getElementById("quizSpeakTarget");
+      if (st) st.addEventListener("click", () => speakCountry(target.name));
+      stage.querySelectorAll("[data-opt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.quizAnswered !== null) return;
+          const picked = btn.dataset.opt;
+          state.quizAnswered = picked;
+          if (picked === target.id) {
+            state.quizScore++; state.quizStreak++;
+            if (state.quizStreak > state.quizBestStreak) state.quizBestStreak = state.quizStreak;
+            markMastered(target.id, true); playTone("good");
+          } else {
+            state.quizStreak = 0;
+            if (!state.quizMissed.some((m) => m.id === target.id)) state.quizMissed.push(target);
+            playTone("try");
+          }
+          speakCountry(target.name); renderQuizMode();
+        });
+      });
+      const sf = document.getElementById("quizSpeakFeedback");
+      if (sf) sf.addEventListener("click", () => speakCountry(target.name));
+      const nb = document.getElementById("quizNextBtn");
+      if (nb) nb.addEventListener("click", () => { state.quizIdx++; prepareQuizQuestion(); renderQuizMode(); });
+    }
+
+    function initMatchRound(roundNum = 1) {
+      state.matchRound = roundNum;
+      if (!state.matchPairsOrder || (roundNum === 1 && state.matchPairsOrder.length !== 12)) {
+        state.matchPairsOrder = shuffle(COUNTRIES);
+      }
+      const slice = roundNum === 1 ? state.matchPairsOrder.slice(0, 6) : state.matchPairsOrder.slice(6, 12);
+      state.matchPairs = slice; state.matchSelectedFlag = null; state.matchSelectedName = null;
+      state.matchMatchedIds = new Set(); state.matchMoves = 0; state.matchLocked = false;
+      state.matchQuickFlags = shuffle(slice); state.matchQuickNames = shuffle(slice);
+      const memCards = [];
+      slice.forEach((c) => {
+        memCards.push({ uid: `f_${c.id}`, id: c.id, kind: "flag", country: c });
+        memCards.push({ uid: `n_${c.id}`, id: c.id, kind: "name", country: c });
+      });
+      state.matchMemoryDeck = shuffle(memCards); state.matchFlipped = [];
+    }
+
+    function renderMatchMode() {
+      if (!state.matchPairs.length) initMatchRound(1);
+      const stage = document.getElementById("gameStage");
+      const allMatched = state.matchMatchedIds.size === state.matchPairs.length;
+
+      stage.innerHTML = `
+        <div class="stack">
+          <div class="toolbar">
+            <div class="controls-row">
+              <button id="styleQuickBtn" type="button" class="btn btn-sm ${state.matchStyle === "quick" ? "btn-primary" : ""}">Quick Match</button>
+              <button id="styleMemoryBtn" type="button" class="btn btn-sm ${state.matchStyle === "memory" ? "btn-primary" : ""}">Memory Flip</button>
+              <span class="muted" style="font-size:12px;">Set ${state.matchRound} of 2 (6 pairs)</span>
+            </div>
+            <div class="mono" style="font-size:12px;">Matched: ${state.matchMatchedIds.size}/${state.matchPairs.length} · Moves: ${state.matchMoves}</div>
+          </div>
+
+          ${allMatched ? `
+            <div class="center-block stack">
+              <div style="font-size:34px;">🎉</div>
+              <h3>Set ${state.matchRound} Complete!</h3>
+              <p class="muted" style="margin:0;">Finished in ${state.matchMoves} moves.</p>
+              <div class="controls-row" style="justify-content:center;">
+                ${state.matchRound === 1
+                  ? `<button id="nextMatchSetBtn" type="button" class="btn btn-primary">Play Set 2 (Other 6 Flags) →</button>`
+                  : `<button id="restartMatchBtn" type="button" class="btn btn-primary">Shuffle All & Play Again</button>`}
+              </div>
+            </div>
+          ` : state.matchStyle === "quick" ? `
+            <p class="muted" style="margin:0;">Tap a flag on the left, then tap its matching English country name on the right.</p>
+            <div class="match-cols">
+              <div class="match-col">
+                ${state.matchQuickFlags.map((c) => {
+                  const matched = state.matchMatchedIds.has(c.id), selected = state.matchSelectedFlag === c.id;
+                  return `<button type="button" data-mflag="${c.id}" ${matched ? "disabled" : ""} class="match-item ${matched ? "matched" : selected ? "selected" : ""}"><div class="flag-frame" style="width:100%;max-width:120px;">${renderFlagSVG(c.id)}</div></button>`;
+                }).join("")}
+              </div>
+              <div class="match-col">
+                ${state.matchQuickNames.map((c) => {
+                  const matched = state.matchMatchedIds.has(c.id), selected = state.matchSelectedName === c.id;
+                  return `<button type="button" data-mname="${c.id}" ${matched ? "disabled" : ""} class="match-item ${matched ? "matched" : selected ? "selected" : ""}">${matched ? `✓ ${c.name}` : c.name}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          ` : `
+            <p class="muted" style="margin:0;">Flip two cards to match each flag with its English country name.</p>
+            <div class="memory-grid">
+              ${state.matchMemoryDeck.map((card, idx) => {
+                const isMatched = state.matchMatchedIds.has(card.id);
+                const isFlipped = isMatched || state.matchFlipped.includes(idx);
+                return `
+                  <button type="button" data-memidx="${idx}" ${isMatched ? "disabled" : ""} class="memory-card ${isMatched ? "matched" : isFlipped ? "flipped" : ""}">
+                    ${isFlipped ? (card.kind === "flag" ? `<div class="flag-frame" style="width:100%;max-width:105px;">${renderFlagSVG(card.id)}</div>` : `<span>${card.country.name}</span>`) : `<span class="muted" style="font-size:18px;">?</span>`}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById("styleQuickBtn").addEventListener("click", () => { state.matchStyle = "quick"; initMatchRound(1); renderMatchMode(); });
+      document.getElementById("styleMemoryBtn").addEventListener("click", () => { state.matchStyle = "memory"; initMatchRound(1); renderMatchMode(); });
+      const nsb = document.getElementById("nextMatchSetBtn");
+      if (nsb) nsb.addEventListener("click", () => { initMatchRound(2); renderMatchMode(); });
+      const rmb = document.getElementById("restartMatchBtn");
+      if (rmb) rmb.addEventListener("click", () => { state.matchPairsOrder = null; initMatchRound(1); renderMatchMode(); });
+
+      stage.querySelectorAll("[data-mflag]").forEach((b) => b.addEventListener("click", () => { state.matchSelectedFlag = b.dataset.mflag; checkQuickMatch(); }));
+      stage.querySelectorAll("[data-mname]").forEach((b) => b.addEventListener("click", () => { state.matchSelectedName = b.dataset.mname; const c = getCountry(b.dataset.mname); if (c) speakCountry(c.name); checkQuickMatch(); }));
+      stage.querySelectorAll("[data-memidx]").forEach((b) => b.addEventListener("click", () => {
+        if (state.matchLocked) return;
+        const idx = Number(b.dataset.memidx), card = state.matchMemoryDeck[idx];
+        if (state.matchMatchedIds.has(card.id) || state.matchFlipped.includes(idx)) return;
+        state.matchFlipped.push(idx);
+        if (card.kind === "name") speakCountry(card.country.name);
+        renderMatchMode();
+        if (state.matchFlipped.length === 2) {
+          state.matchMoves++;
+          const [i1, i2] = state.matchFlipped, c1 = state.matchMemoryDeck[i1], c2 = state.matchMemoryDeck[i2];
+          if (c1.id === c2.id) {
+            state.matchMatchedIds.add(c1.id); markMastered(c1.id, true); state.matchFlipped = [];
+            playTone(state.matchMatchedIds.size === state.matchPairs.length ? "win" : "good");
+            speakCountry(c1.country.name); renderMatchMode();
+          } else {
+            state.matchLocked = true; playTone("try");
+            setTimeout(() => { state.matchFlipped = []; state.matchLocked = false; renderMatchMode(); }, 850);
+          }
+        }
+      }));
+    }
+
+    function checkQuickMatch() {
+      if (state.matchSelectedFlag && state.matchSelectedName) {
+        state.matchMoves++;
+        if (state.matchSelectedFlag === state.matchSelectedName) {
+          const id = state.matchSelectedFlag;
+          state.matchMatchedIds.add(id); markMastered(id, true);
+          state.matchSelectedFlag = null; state.matchSelectedName = null;
+          playTone(state.matchMatchedIds.size === state.matchPairs.length ? "win" : "good");
+          speakCountry(getCountry(id).name);
+        } else {
+          playTone("try"); state.matchSelectedFlag = null; state.matchSelectedName = null;
+        }
+      }
+      renderMatchMode();
+    }
+
+    function startSpellGame() { state.spellDeck = shuffle(COUNTRIES); state.spellIdx = 0; state.spellScore = 0; setupSpellCard(); renderSpellMode(); }
+    function setupSpellCard() {
+      state.spellResult = null; state.spellHintLevel = 0; state.spellBuilt = ""; state.spellUsedTiles = [];
+      if (state.spellIdx >= state.spellDeck.length) return;
+      const c = state.spellDeck[state.spellIdx];
+      if (c.name.includes(" ")) {
+        const words = c.name.split(" ");
+        const distractors = ["Republic", "New", "South", "Islands"].filter((w) => !words.includes(w));
+        state.spellTilePool = shuffle([...words, ...distractors.slice(0, 2)]);
+        state.spellIsWordTiles = true;
+      } else {
+        const letters = c.name.toUpperCase().split("");
+        const extras = shuffle(["E", "A", "N", "R", "S", "T", "O", "L"].filter((l) => !letters.includes(l))).slice(0, 2);
+        state.spellTilePool = shuffle([...letters, ...extras]);
+        state.spellIsWordTiles = false;
+      }
+    }
+    function normalizeAnswer(s) { return s.trim().toLowerCase().replace(/[^a-z\s]/g, "").replace(/\s+/g, " "); }
+
+    function renderSpellMode() {
+      if (!state.spellDeck.length) { startSpellGame(); return; }
+      const stage = document.getElementById("gameStage");
+      if (state.spellIdx >= state.spellDeck.length) {
+        playTone("win");
+        stage.innerHTML = `
+          <div class="center-block stack">
+            <div style="font-size:34px;">✍️</div>
+            <h2>Spelling Practice Complete!</h2>
+            <p class="muted" style="margin:0;">You got <strong>${state.spellScore} / ${state.spellDeck.length}</strong> country names right.</p>
+            <div><button id="restartSpellBtn" type="button" class="btn btn-primary">Play Again</button></div>
+          </div>
+        `;
+        document.getElementById("restartSpellBtn").addEventListener("click", startSpellGame);
+        return;
+      }
+
+      const target = state.spellDeck[state.spellIdx];
+      const builtDisplay = state.spellIsWordTiles
+        ? state.spellUsedTiles.map((i) => state.spellTilePool[i]).join(" ")
+        : state.spellUsedTiles.map((i) => state.spellTilePool[i]).join("");
+
+      stage.innerHTML = `
+        <div class="stack">
+          <div class="toolbar">
+            <div class="controls-row">
+              <button id="spellTilesModeBtn" type="button" class="btn btn-sm ${state.spellInputStyle === "tiles" ? "btn-primary" : ""}">Tap Tiles</button>
+              <button id="spellTypeModeBtn" type="button" class="btn btn-sm ${state.spellInputStyle === "type" ? "btn-primary" : ""}">Type Name</button>
+            </div>
+            <div class="mono" style="font-size:12px;">${state.spellIdx + 1}/${state.spellDeck.length} · Score: <strong style="color:var(--success);">${state.spellScore}</strong></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="center-block stack">
+              <div class="flag-frame" style="max-width:260px;margin:0 auto;">${renderFlagSVG(target.id)}</div>
+              <div class="controls-row" style="justify-content:center;">
+                <button id="spellHintBtn" type="button" class="btn btn-sm">💡 Hint</button>
+                <button id="spellAudioHintBtn" type="button" class="btn btn-sm">🔊 Hear Word</button>
+              </div>
+              ${state.spellHintLevel > 0 ? `<p class="muted" style="font-size:12px;margin:0;">Starts with <strong>${target.name.slice(0, state.spellHintLevel === 1 ? 1 : 3)}</strong> · ${target.name.length} characters</p>` : ""}
+            </div>
+
+            <div class="stack">
+              ${state.spellInputStyle === "tiles" ? `
+                <div class="info-box header-row" style="min-height:52px;">
+                  <span style="${builtDisplay ? "font-size:17px;font-weight:700;" : "color:var(--muted-foreground);"}">
+                    ${builtDisplay || (state.spellIsWordTiles ? "Tap words below in order..." : "Tap letters below to spell...")}
+                  </span>
+                  ${state.spellUsedTiles.length && !state.spellResult ? `<button id="spellBackspaceBtn" type="button" class="btn btn-sm">⌫ Undo</button>` : ""}
+                </div>
+                <div class="tiles-wrap">
+                  ${state.spellTilePool.map((tile, idx) => {
+                    const used = state.spellUsedTiles.includes(idx);
+                    return `<button type="button" data-tile="${idx}" ${used || state.spellResult ? "disabled" : ""} class="tile-btn">${tile}</button>`;
+                  }).join("")}
+                </div>
+              ` : `
+                <form id="spellForm" class="stack">
+                  <label class="muted" style="font-size:12px;">Type the English country name:</label>
+                  <input id="spellTextInput" type="text" autocomplete="off" value="${state.spellBuilt.replace(/"/g, "&quot;")}" ${state.spellResult ? "disabled" : ""} placeholder="e.g. Kenya" class="text-input" />
+                </form>
+              `}
+
+              ${!state.spellResult ? `
+                <div class="controls-row">
+                  <button id="spellCheckBtn" type="button" class="btn btn-primary">Check Answer</button>
+                  <button id="spellSkipBtn" type="button" class="btn btn-sm muted">Show Answer</button>
+                </div>
+              ` : `
+                <div class="feedback-banner ${state.spellResult === "correct" ? "ok" : "bad"}">
+                  <div>
+                    <div style="font-weight:700;color:${state.spellResult === "correct" ? "var(--success)" : "var(--error)"};">
+                      ${state.spellResult === "correct" ? "Great spelling!" : "Worksheet spelling:"}
+                    </div>
+                    <div style="font-size:17px;font-weight:700;">${target.name} <span class="muted" style="font-size:12px;font-weight:400;">(${target.syllables})</span></div>
+                  </div>
+                  <button id="spellNextBtn" type="button" class="btn btn-primary btn-sm">${state.spellIdx + 1 >= state.spellDeck.length ? "Finish →" : "Next Country →"}</button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("spellTilesModeBtn").addEventListener("click", () => { state.spellInputStyle = "tiles"; setupSpellCard(); renderSpellMode(); });
+      document.getElementById("spellTypeModeBtn").addEventListener("click", () => { state.spellInputStyle = "type"; setupSpellCard(); renderSpellMode(); });
+      document.getElementById("spellHintBtn").addEventListener("click", () => { state.spellHintLevel = Math.min(2, state.spellHintLevel + 1); renderSpellMode(); });
+      document.getElementById("spellAudioHintBtn").addEventListener("click", () => speakCountry(target.name));
+      const bs = document.getElementById("spellBackspaceBtn");
+      if (bs) bs.addEventListener("click", () => { state.spellUsedTiles.pop(); renderSpellMode(); });
+      stage.querySelectorAll("[data-tile]").forEach((b) => b.addEventListener("click", () => { state.spellUsedTiles.push(Number(b.dataset.tile)); renderSpellMode(); }));
+      const ti = document.getElementById("spellTextInput");
+      if (ti) { ti.focus(); ti.addEventListener("input", (e) => { state.spellBuilt = e.target.value; }); }
+      const sf = document.getElementById("spellForm");
+      if (sf) sf.addEventListener("submit", (e) => { e.preventDefault(); checkSpellAnswer(target); });
+      const cb = document.getElementById("spellCheckBtn");
+      if (cb) cb.addEventListener("click", () => checkSpellAnswer(target));
+      const sb = document.getElementById("spellSkipBtn");
+      if (sb) sb.addEventListener("click", () => { state.spellResult = "wrong"; playTone("try"); speakCountry(target.name); renderSpellMode(); });
+      const nb = document.getElementById("spellNextBtn");
+      if (nb) nb.addEventListener("click", () => { state.spellIdx++; setupSpellCard(); renderSpellMode(); });
+    }
+
+    function checkSpellAnswer(target) {
+      const attempt = state.spellInputStyle === "tiles"
+        ? (state.spellIsWordTiles ? state.spellUsedTiles.map((i) => state.spellTilePool[i]).join(" ") : state.spellUsedTiles.map((i) => state.spellTilePool[i]).join(""))
+        : state.spellBuilt;
+      const norm = normalizeAnswer(attempt);
+      if (!norm) return;
+      if (target.aliases.includes(norm)) {
+        state.spellScore++; state.spellResult = "correct"; markMastered(target.id, true); playTone("good");
+      } else {
+        state.spellResult = "wrong"; playTone("try");
+      }
+      speakCountry(target.name); renderSpellMode();
+    }
+
+    function renderCurrentMode() {
+      renderTabs();
+      if (state.mode === "learn") renderLearnMode();
+      else if (state.mode === "quiz") renderQuizMode();
+      else if (state.mode === "match") renderMatchMode();
+      else if (state.mode === "spell") renderSpellMode();
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => btn.addEventListener("click", () => { state.mode = btn.dataset.mode; renderCurrentMode(); }));
+    document.getElementById("voiceAccent").addEventListener("change", (e) => { state.accent = e.target.value; });
+    document.getElementById("sfxToggle").addEventListener("click", (e) => { state.sfxEnabled = !state.sfxEnabled; e.target.textContent = `Sound: ${state.sfxEnabled ? "On" : "Off"}`; });
+    document.getElementById("resetProgressBtn").addEventListener("click", () => { state.mastered.clear(); saveMastered(); renderMasteryBar(); renderCurrentMode(); });
+    window.addEventListener("keydown", (e) => {
+      if (state.mode === "quiz" && state.quizAnswered === null && ["1", "2", "3", "4"].includes(e.key)) {
+        const opt = state.quizOptions[Number(e.key) - 1];
+        if (opt) { const btn = document.querySelector(`[data-opt="${opt.id}"]`); if (btn) btn.click(); }
+      }
+    });
+
+    renderMasteryBar();
+    renderCurrentMode();
+  </script>
+</body>
+</html>
