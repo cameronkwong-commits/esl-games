@@ -689,7 +689,8 @@
       document.getElementById("masteryCountText").textContent = `${count} / ${COUNTRIES.length} mastered`;
       document.getElementById("masteryBarFill").style.width = `${Math.round((count / COUNTRIES.length) * 100)}%`;
       const strip = document.getElementById("miniFlagStrip");
-      strip.innerHTML = COUNTRIES.map((c) => {
+      const orderedByLetter = [...COUNTRIES].sort((a, b) => a.wsLetter.localeCompare(b.wsLetter));
+      strip.innerHTML = orderedByLetter.map((c) => {
         const done = state.mastered.has(c.id);
         return `
           <button type="button" data-speak="${c.id}" title="${c.name} — Click to hear" class="mini-flag-btn ${done ? "done" : ""}">
@@ -713,11 +714,12 @@
     }
 
     function getLearnList() {
+      const byLetter = [...COUNTRIES].sort((a, b) => a.wsLetter.localeCompare(b.wsLetter));
       if (state.learnFilter === "unmastered") {
-        const list = COUNTRIES.filter((c) => !state.mastered.has(c.id));
-        return list.length ? list : COUNTRIES;
+        const list = byLetter.filter((c) => !state.mastered.has(c.id));
+        return list.length ? list : byLetter;
       }
-      return COUNTRIES;
+      return byLetter;
     }
 
     function renderLearnMode() {
